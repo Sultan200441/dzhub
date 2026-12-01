@@ -10,6 +10,5 @@
 
 - **Cloudflare Pages** (`.github/workflows/cloudflare.yml`) — на каждый push в `main`. Нужны секреты репозитория `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; с `DATABASE_URL` схема Neon обновляется сама.
 - **Vercel** (`vercel.json`) — проект связан с репозиторием, каждый push в `main` публикуется сам. Сейчас это фронтенд без сервера: приложение работает в локальном режиме на демо-данных (сервер написан под Cloudflare Workers).
-- **Демо на GitHub Pages** (`.github/workflows/demo-pages.yml`) — тот же интерфейс без сервера, на демо-данных. Включить: Settings → Pages → Source: GitHub Actions.
 
-Демо-доступы (локальный режим, пароль `1234`): `ustaz` — учитель, `aigerim`, `timur`, `madina` — ученики, `admin` — владелец.
+Демо: https://dzhub.vercel.app — доступы (локальный режим, пароль `1234`): `ustaz` — учитель, `aigerim`, `timur`, `madina` — ученики, `admin` — владелец.
