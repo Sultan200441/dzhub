@@ -1,0 +1,64 @@
+# Каждый push в main → схема в Neon (если задан DATABASE_URL) → публикация в Cloudflare Pages.
+# Секреты репозитория (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN  — токен с правом «Cloudflare Pages: Edit»
+#   CLOUDFLARE_ACCOUNT_ID — ID аккаунта Cloudflare
+#   DATABASE_URL          — необязательно: строка Neon, тогда schema.sql прогоняется сам
+# Переменная (необязательно): CF_PAGES_PROJECT — имя проекта Pages, по умолчанию centr.
+name: Deploy DZHUB → Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cf-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CF_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'centr' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Нет ключей Cloudflare — публикация пропущена
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::warning::Добавь секреты CLOUDFLARE_API_TOKEN и CLOUDFLARE_ACCOUNT_ID в Settings → Secrets and variables → Actions, затем Actions → Run workflow."
+
+      - name: Схема базы (повторный прогон безопасен)
+        if: env.DATABASE_URL != ''
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f deploy/schema.sql
+
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        with:
+          node-version: 20
+
+      - name: Зависимости
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: deploy
+        run: npm install --no-audit --no-fund
+
+      - name: Ветка production у проекта
+        id: br
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          B=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CF_PROJECT" \
+            | jq -r '.result.production_branch // empty') || true
+          if [ -z "$B" ]; then
+            echo "::warning::Проект $CF_PROJECT не найден — создаю его с веткой production «main». Секреты DATABASE_URL, SESSION_SECRET и привязку R2 PHOTOS задай в панели Cloudflare."
+            (cd deploy && npx wrangler pages project create "$CF_PROJECT" --production-branch main) || true
+            B=main
+          fi
+          echo "branch=$B" >> "$GITHUB_OUTPUT"
+
+      - name: Публикация
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: deploy
+        run: npx wrangler pages deploy public --project-name "$CF_PROJECT" --branch "${{ steps.br.outputs.branch }}" --commit-dirty=true

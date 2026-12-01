@@ -1,0 +1,675 @@
+// DZHUB · сервер · Cloudflare Pages (advanced mode: public/_worker.js)
+// Всё, что начинается с /api/, обрабатывает этот воркер; остальное отдаётся как статика.
+// База — Neon (Postgres по HTTP), фото — R2.
+// Переменные окружения: DATABASE_URL, SESSION_SECRET, CENTER_ID (опц.), PHOTOS (R2 binding).
+
+import { neon } from '@neondatabase/serverless';
+
+const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+const ok  = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: JSON_H });
+const bad = (m, s = 400) => ok({ error: m }, s);
+
+const enc = new TextEncoder();
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+
+// ─────────────────────────────────── пароли (PBKDF2-SHA256, 150k)
+
+const ITER = 150000;
+
+async function hashPass(pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, key, 256);
+  return 'pbkdf2-sha256$' + ITER + '$' + b64u(salt) + '$' + b64u(bits);
+}
+
+async function checkPass(pass, stored) {
+  const p = String(stored || '').split('$');
+  if (p.length !== 4 || p[0] !== 'pbkdf2-sha256') return false;
+  const key = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64u(p[2]), iterations: +p[1] }, key, 256);
+  const a = b64u(bits), b = p[3];
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+// ─────────────────────────────────── токен сессии (HMAC-SHA256, 30 дней)
+
+async function hmacKey(secret) {
+  return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+async function signToken(payload, secret) {
+  const body = b64u(enc.encode(JSON.stringify(payload)));
+  const sig = b64u(await crypto.subtle.sign('HMAC', await hmacKey(secret), enc.encode(body)));
+  return body + '.' + sig;
+}
+
+async function readToken(token, secret) {
+  const [body, sig] = String(token || '').split('.');
+  if (!body || !sig) return null;
+  const good = await crypto.subtle.verify('HMAC', await hmacKey(secret), unb64u(sig), enc.encode(body));
+  if (!good) return null;
+  try {
+    const p = JSON.parse(new TextDecoder().decode(unb64u(body)));
+    return p.exp > Date.now() ? p : null;
+  } catch (e) { return null; }
+}
+
+// ─────────────────────────────────── помощники
+
+const CENTER = env => env.CENTER_ID || 'c_main';
+const isStaff = me => me && (me.role === 'teacher' || me.role === 'owner');
+
+async function auth(req, env) {
+  const h = req.headers.get('authorization') || '';
+  const token = h.replace(/^Bearer\s+/i, '') || new URL(req.url).searchParams.get('t') || '';
+  return readToken(token, env.SESSION_SECRET);
+}
+
+// ─────────────────────────────────── роутер
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    return api(request, env, url.pathname.slice(4) || '/');
+  }
+};
+
+async function api(request, env, path) {
+  const method = request.method.toUpperCase();
+
+  if (method === 'OPTIONS') return new Response(null, { status: 204 });
+
+  try {
+    if (path === '/health') return ok({ ok: true, center: CENTER(env), ai: !!env.GEMINI_API_KEY });
+    if (path.startsWith('/photo/')) return photoGet(path.slice(7), env, request);
+
+    if (!env.DATABASE_URL) return bad('DATABASE_URL не задан в настройках Pages', 500);
+    if (!env.SESSION_SECRET) return bad('SESSION_SECRET не задан в настройках Pages', 500);
+    const sql = neon(env.DATABASE_URL);
+
+    if (path === '/setup'  && method === 'POST') return setup(request, env, sql);
+    if (path === '/login'  && method === 'POST') return login(request, env, sql);
+
+    const me = await auth(request, env);
+    if (!me) return bad('Нужен вход', 401);
+
+    if (path === '/bootstrap' && method === 'GET')  return bootstrap(env, sql, me);
+    if (path === '/bank'      && method === 'PUT')  return putBank(request, env, sql, me);
+    if (path === '/attempts'  && method === 'POST') return postAttempts(request, env, sql, me);
+    if (path === '/flash'     && method === 'PUT')  return putFlash(request, sql, me);
+    if (path === '/photo'     && method === 'POST') return photoPut(request, env);
+    if (path === '/password'  && method === 'POST') return setPassword(request, env, sql, me);
+    if (path === '/upload'    && method === 'POST') return uploadRaw(request, env);
+    if (path === '/hw'        && method === 'PUT')  return putHw(request, env, sql, me);
+    const sm = /^\/hw\/([\w-]{3,40})\/submit$/.exec(path);
+    if (sm && method === 'POST') return submitHw(request, env, sql, me, sm[1]);
+
+    return bad('Нет такого метода: ' + method + ' ' + path, 404);
+  } catch (e) {
+    return bad(String(e && e.message || e).slice(0, 300), 500);
+  }
+}
+
+// ─────────────────────────────────── первый запуск
+
+async function setup(request, env, sql) {
+  const b = await request.json();
+  const cnt = await sql`select count(*)::int as n from app_users`;
+  if (cnt[0].n > 0) return bad('DZHUB уже создан — входите логином', 409);
+  const login = String(b.login || '').trim().toLowerCase();
+  const pass = String(b.pass || '');
+  if (login.length < 3 || pass.length < 6) return bad('Логин от 3 символов, пароль от 6');
+  const center = CENTER(env);
+  await sql`insert into centers (id, title) values (${center}, ${String(b.title || 'DZHUB')})
+             on conflict (id) do update set title = excluded.title`;
+  await sql`insert into center_settings (center_id) values (${center}) on conflict do nothing`;
+  const hash = await hashPass(pass);
+  await sql`insert into app_users (id, center_id, role, login, full_name, password_hash)
+             values ('u_adm', ${center}, 'owner', ${login}, ${String(b.name || 'Администратор')}, ${hash})`;
+  return ok({ ok: true });
+}
+
+async function login(request, env, sql) {
+  const b = await request.json();
+  const login = String(b.login || '').trim().toLowerCase();
+  const rows = await sql`select id, role, full_name, group_id, password_hash, active
+                          from app_users where center_id = ${CENTER(env)} and login = ${login}`;
+  const u = rows[0];
+  if (!u || !u.active || !(await checkPass(String(b.pass || ''), u.password_hash))) {
+    await new Promise(r => setTimeout(r, 400));
+    return bad('Не тот логин или пароль', 401);
+  }
+  const token = await signToken({ sub: u.id, role: u.role, exp: Date.now() + 30 * 864e5 }, env.SESSION_SECRET);
+  return ok({ token, user: { id: u.id, role: u.role, name: u.full_name, groupId: u.group_id, login } });
+}
+
+async function setPassword(request, env, sql, me) {
+  const b = await request.json();
+  const target = String(b.userId || me.sub);
+  if (target !== me.sub && !isStaff(me)) return bad('Нельзя менять чужой пароль', 403);
+  if (String(b.pass || '').length < 4) return bad('Пароль от 4 символов');
+  const hash = await hashPass(String(b.pass));
+  await sql`update app_users set password_hash = ${hash} where id = ${target} and center_id = ${CENTER(env)}`;
+  return ok({ ok: true });
+}
+
+// ─────────────────────────────────── чтение всего состояния
+
+async function bootstrap(env, sql, me) {
+  const center = CENTER(env);
+  const staff = isStaff(me);
+  const now = Date.now();
+
+  const [topics, questions, users, groups, cfg, atts] = await Promise.all([
+    sql`select id, no, code, title, published from topics
+        where center_id = ${center} and archived_at is null order by no`,
+    sql`select q.id, q.topic_id, q.text, q.options, q.correct_index, q.photo_url, q.source
+        from questions q join topics t on t.id = q.topic_id
+        where t.center_id = ${center} and q.archived_at is null and t.archived_at is null`,
+    sql`select u.id, u.role, u.login, u.full_name, u.group_id, g.title as group_title
+        from app_users u left join groups g on g.id = u.group_id
+        where u.center_id = ${center} and u.active order by u.role, u.full_name`,
+    sql`select id, title from groups where center_id = ${center} order by title`,
+    sql`select settings, tasks from center_settings where center_id = ${center}`,
+    staff
+      ? sql`select * from attempts where center_id = ${center} order by finished_at`
+      : sql`select * from attempts where center_id = ${center} and student_id = ${me.sub} order by finished_at`
+  ]);
+
+  const ids = atts.map(a => a.id);
+  const [items, proofs, flash] = await Promise.all([
+    ids.length ? sql`select attempt_id, ord, question_id, given_index, photo_url from attempt_items
+                      where attempt_id = any(${ids}) order by ord` : [],
+    ids.length ? sql`select attempt_id, ord, photo_url from attempt_proofs
+                      where attempt_id = any(${ids}) order by ord` : [],
+    sql`select key, data from flashcards where student_id = ${me.sub}`
+  ]);
+
+  const byAtt = {}, prAtt = {};
+  items.forEach(i => { (byAtt[i.attempt_id] = byAtt[i.attempt_id] || []).push({ qid: i.question_id, given: i.given_index, photo: i.photo_url || null }); });
+  proofs.forEach(p => { (prAtt[p.attempt_id] = prAtt[p.attempt_id] || []).push(p.photo_url); });
+
+  const flashObj = {};
+  flash.forEach(f => { flashObj[f.key] = f.data; });
+
+  return ok({
+    topics: topics.map(t => ({ id: t.id, no: t.no, code: t.code, title: t.title, published: t.published })),
+    questions: questions.map(q => ({
+      id: q.id, topicId: q.topic_id, text: q.text, options: q.options,
+      correct: q.correct_index, photo: q.photo_url || null, source: q.source
+    })),
+    users: users.map(u => ({
+      id: u.id, role: u.role, login: u.login, name: u.full_name,
+      groupId: u.group_id, group: u.group_title || '—'
+    })),
+    groups: groups.map(g => ({ id: g.id, title: g.title })),
+    settings: (cfg[0] && cfg[0].settings) || {},
+    tasks: (cfg[0] && cfg[0].tasks) || { all: {}, byStudent: {} },
+    attempts: atts.map(a => ({
+      id: a.id, studentId: a.student_id, topicIds: a.topic_ids || [],
+      items: byAtt[a.id] || [], proofs: prAtt[a.id] || [],
+      raw: a.score_raw, max: a.score_max, pct: a.score_pct, delta: a.delta_pct,
+      passed: a.passed, threshold: a.pass_threshold, dur: a.duration_sec, durationSec: a.duration_sec || 0,
+      source: a.score_source, proofState: a.proof_state, note: a.note, demo: a.demo,
+      startedAt: a.started_at ? Date.parse(a.started_at) : null,
+      finishedAt: a.finished_at ? Date.parse(a.finished_at) : null
+    })),
+    flash: flashObj,
+    ...(await hwBundle(sql, center, me, staff, now)),
+    now,
+    me: me.sub
+  });
+}
+
+// ─────────────────────────────────── банк, ученики, настройки (пишет только персонал)
+
+async function putBank(request, env, sql, me) {
+  if (!isStaff(me)) return bad('Банк пишет только учитель', 403);
+  const center = CENTER(env);
+  const b = await request.json();
+
+  await sql`insert into centers (id, title) values (${center}, 'DZHUB') on conflict do nothing`;
+
+  if (Array.isArray(b.groups)) {
+    for (const g of b.groups) {
+      await sql`insert into groups (id, center_id, title) values (${g.id}, ${center}, ${g.title})
+                 on conflict (id) do update set title = excluded.title`;
+    }
+    const keep = b.groups.map(g => g.id);
+    await sql`delete from groups where center_id = ${center} and not (id = any(${keep}))`;
+  }
+
+  if (Array.isArray(b.users)) {
+    for (const u of b.users) {
+      const hash = u.pass ? await hashPass(String(u.pass)) : null;
+      if (hash) {
+        await sql`insert into app_users (id, center_id, role, login, full_name, group_id, password_hash, active)
+                   values (${u.id}, ${center}, ${u.role}, ${String(u.login).toLowerCase()}, ${u.name}, ${u.groupId || null}, ${hash}, true)
+                   on conflict (id) do update set role = excluded.role, login = excluded.login,
+                     full_name = excluded.full_name, group_id = excluded.group_id,
+                     password_hash = excluded.password_hash, active = true`;
+      } else {
+        await sql`update app_users set role = ${u.role}, login = ${String(u.login).toLowerCase()},
+                   full_name = ${u.name}, group_id = ${u.groupId || null}, active = true
+                   where id = ${u.id} and center_id = ${center}`;
+      }
+    }
+    const keep = b.users.map(u => u.id);
+    await sql`update app_users set active = false where center_id = ${center} and not (id = any(${keep}))`;
+  }
+
+  if (Array.isArray(b.topics)) {
+    for (const t of b.topics) {
+      await sql`insert into topics (id, center_id, no, code, title, published, archived_at)
+                 values (${t.id}, ${center}, ${t.no}, ${t.code || null}, ${t.title}, ${t.published !== false}, null)
+                 on conflict (id) do update set no = excluded.no, code = excluded.code,
+                   title = excluded.title, published = excluded.published, archived_at = null`;
+    }
+    const keep = b.topics.map(t => t.id);
+    await sql`update topics set archived_at = now()
+               where center_id = ${center} and archived_at is null and not (id = any(${keep}))`;
+  }
+
+  if (Array.isArray(b.questions)) {
+    for (const q of b.questions) {
+      await sql`insert into questions (id, topic_id, text, options, correct_index, photo_url, source, archived_at)
+                 values (${q.id}, ${q.topicId}, ${q.text}, ${JSON.stringify(q.options)}, ${q.correct}, ${q.photo || null}, ${q.source || 'manual'}, null)
+                 on conflict (id) do update set topic_id = excluded.topic_id, text = excluded.text,
+                   options = excluded.options, correct_index = excluded.correct_index,
+                   photo_url = excluded.photo_url, archived_at = null`;
+    }
+    const keep = b.questions.map(q => q.id);
+    await sql`update questions q set archived_at = now()
+               from topics t where t.id = q.topic_id and t.center_id = ${center}
+                 and q.archived_at is null and not (q.id = any(${keep}))`;
+  }
+
+  if (b.settings || b.tasks) {
+    await sql`insert into center_settings (center_id, settings, tasks, updated_at)
+               values (${center}, ${JSON.stringify(b.settings || {})}, ${JSON.stringify(b.tasks || {})}, now())
+               on conflict (center_id) do update set settings = excluded.settings,
+                 tasks = excluded.tasks, updated_at = now()`;
+  }
+
+  await sql`insert into audit_log (center_id, actor_id, action, payload)
+             values (${center}, ${me.sub}, 'bank.push', ${JSON.stringify({
+               topics: (b.topics || []).length, questions: (b.questions || []).length, users: (b.users || []).length
+             })})`;
+
+  return ok({ ok: true });
+}
+
+// ─────────────────────────────────── попытки (балл считает сервер)
+
+async function postAttempts(request, env, sql, me) {
+  const center = CENTER(env);
+  const b = await request.json();
+  const list = Array.isArray(b.attempts) ? b.attempts : [b.attempt].filter(Boolean);
+  if (!list.length) return bad('Пустой список попыток');
+  const staff = isStaff(me);
+
+  const cfg = await sql`select settings from center_settings where center_id = ${center}`;
+  const defTh = (cfg[0] && cfg[0].settings && cfg[0].settings.threshold) || 70;
+
+  for (const a of list) {
+    if (!staff && a.studentId !== me.sub) return bad('Можно писать только свою попытку', 403);
+
+    const items = Array.isArray(a.items) ? a.items : [];
+    const qids = items.map(i => i.qid);
+    const keys = qids.length
+      ? await sql`select id, correct_index from questions where id = any(${qids})`
+      : [];
+    const correct = {};
+    keys.forEach(k => { correct[k.id] = k.correct_index; });
+
+    let raw = 0;
+    const max = items.length;
+    const scored = items.map((it, ord) => {
+      const given = (it.given === null || it.given === undefined) ? -1 : it.given;
+      const isOk = correct[it.qid] !== undefined && given === correct[it.qid];
+      if (isOk) raw++;
+      return { ord, qid: it.qid, given, isOk, photo: it.photo || null };
+    });
+    const pct = max ? Math.round((100 * raw) / max) : 0;
+    const th = a.threshold || defTh;
+
+    const prev = await sql`select score_pct from attempts
+                            where student_id = ${a.studentId} and center_id = ${center}
+                            order by finished_at desc limit 1`;
+    const delta = prev[0] ? pct - prev[0].score_pct : null;
+
+    const grp = await sql`select group_id from app_users where id = ${a.studentId}`;
+
+    await sql`insert into attempts (id, center_id, student_id, group_id, topic_ids, score_raw, score_max,
+                 score_pct, delta_pct, passed, pass_threshold, duration_sec, score_source, proof_state,
+                 note, demo, started_at, finished_at)
+               values (${a.id}, ${center}, ${a.studentId}, ${(grp[0] && grp[0].group_id) || null},
+                 ${a.topicIds || []}, ${raw}, ${max}, ${pct}, ${delta}, ${pct >= th}, ${th},
+                 ${a.dur || a.durationSec || null}, ${a.source === 'photo' ? 'photo' : 'online'},
+                 ${a.proofState || 'none'}, ${a.note || null}, ${!!a.demo},
+                 ${a.startedAt ? new Date(a.startedAt).toISOString() : null},
+                 ${a.finishedAt ? new Date(a.finishedAt).toISOString() : new Date().toISOString()})
+               on conflict (id) do update set proof_state = excluded.proof_state, note = excluded.note`;
+
+    await sql`delete from attempt_items where attempt_id = ${a.id}`;
+    for (const s of scored) {
+      await sql`insert into attempt_items (attempt_id, ord, question_id, given_index, is_correct, photo_url)
+                 values (${a.id}, ${s.ord}, ${s.qid}, ${s.given}, ${s.isOk}, ${s.photo})`;
+    }
+
+    await sql`delete from attempt_proofs where attempt_id = ${a.id}`;
+    const pr = Array.isArray(a.proofs) ? a.proofs : [];
+    for (let i = 0; i < pr.length; i++) {
+      await sql`insert into attempt_proofs (attempt_id, ord, photo_url) values (${a.id}, ${i}, ${pr[i]})`;
+    }
+  }
+
+  return ok({ ok: true, saved: list.length });
+}
+
+async function putFlash(request, sql, me) {
+  const b = await request.json();
+  const flash = b.flash || {};
+  for (const key of Object.keys(flash)) {
+    if (key.indexOf(me.sub + ':') !== 0) continue;
+    await sql`insert into flashcards (student_id, key, data, updated_at)
+               values (${me.sub}, ${key}, ${JSON.stringify(flash[key])}, now())
+               on conflict (student_id, key) do update set data = excluded.data, updated_at = now()`;
+  }
+  return ok({ ok: true });
+}
+
+// ─────────────────────────────────── домашние задания
+// Сроки считаются здесь, при чтении: cron у Pages Functions нет.
+// Срок ученика = личный (homework_overrides) ?? общий; закрытие = срок + окно просрочки.
+
+const msOf = v => (v === null || v === undefined) ? null : new Date(v).getTime();
+const HW_ID = /^[\w-]{3,40}$/;
+const rndHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+function hwTargets(target, sid, gid) {
+  const t = target || {}, g = t.groupIds || [], s = t.studentIds || [];
+  return (!g.length && !s.length) || g.indexOf(gid) >= 0 || s.indexOf(sid) >= 0;
+}
+
+function hwOut(h) {
+  return {
+    id: h.id, title: h.title, topicIds: h.topic_ids || [], target: h.target || { groupIds: [], studentIds: [] },
+    mode: h.mode, explainVideo: !!h.explain_video, publishAt: msOf(h.publish_at), dueAt: msOf(h.due_at),
+    lateWindowH: h.late_window_h || 0, state: h.state, createdBy: h.created_by, createdAt: msOf(h.created_at)
+  };
+}
+
+function subOut(s, files) {
+  return {
+    id: s.id, hwId: s.hw_id, studentId: s.student_id, files: files || [],
+    submittedAt: msOf(s.submitted_at), late: !!s.late, grade: s.grade === null ? null : s.grade,
+    rejected: !!s.rejected, archived: !!s.archived, ai: s.ai || { state: 'none' },
+    confirmedBy: s.confirmed_by || null, confirmedAt: msOf(s.confirmed_at)
+  };
+}
+
+async function hwBundle(sql, center, me, staff, now) {
+  const empty = { homeworks: [], hwTasks: [], hwOverrides: {}, hwSubmissions: [] };
+  const all = await sql`select * from homeworks where center_id = ${center} and archived_at is null order by due_at`;
+  let hws = all;
+  if (!staff) {
+    const u = await sql`select group_id from app_users where id = ${me.sub}`;
+    const gid = u[0] ? u[0].group_id : null;
+    // ученик не видит черновики и ДЗ до publishAt — фильтр на сервере, не в браузере
+    hws = all.filter(h => h.state === 'scheduled' && msOf(h.publish_at) <= now && hwTargets(h.target, me.sub, gid));
+  }
+  const ids = hws.map(h => h.id);
+  if (!ids.length) return empty;
+
+  const [tasks, ovr, subs] = await Promise.all([
+    staff
+      ? sql`select * from homework_tasks where hw_id = any(${ids}) order by hw_id, n`
+      : sql`select * from homework_tasks where hw_id = any(${ids}) and (student_id is null or student_id = ${me.sub}) order by hw_id, n`,
+    staff
+      ? sql`select * from homework_overrides where hw_id = any(${ids})`
+      : sql`select * from homework_overrides where hw_id = any(${ids}) and student_id = ${me.sub}`,
+    staff
+      ? sql`select * from homework_submissions where hw_id = any(${ids}) order by submitted_at`
+      : sql`select * from homework_submissions where hw_id = any(${ids}) and student_id = ${me.sub} order by submitted_at`
+  ]);
+  const subIds = subs.map(x => x.id);
+  const files = subIds.length
+    ? await sql`select submission_id, ord, url, kind from submission_files where submission_id = any(${subIds}) order by ord`
+    : [];
+  const fBy = {};
+  files.forEach(f => { (fBy[f.submission_id] = fBy[f.submission_id] || []).push({ url: f.url, kind: f.kind }); });
+
+  const hwOverrides = {};
+  ovr.forEach(o => { (hwOverrides[o.hw_id] = hwOverrides[o.hw_id] || {})[o.student_id] = msOf(o.due_at); });
+
+  const byId = {};
+  hws.forEach(h => { byId[h.id] = h; });
+  // эталон ученику — только после закрытия окна или когда работа уже оценена
+  const open = {};
+  if (!staff) {
+    hws.forEach(h => {
+      const due = (hwOverrides[h.id] && hwOverrides[h.id][me.sub]) || msOf(h.due_at);
+      const closed = now > due + (h.late_window_h || 0) * 3600e3;
+      const graded = subs.some(x => x.hw_id === h.id && !x.archived && (x.grade !== null || x.rejected));
+      open[h.id] = closed || graded;
+    });
+  }
+
+  return {
+    homeworks: hws.map(hwOut),
+    hwTasks: tasks.map(t => {
+      const show = staff || open[t.hw_id];
+      return {
+        id: t.id, hwId: t.hw_id, studentId: t.student_id || null, topicId: t.topic_id || null, n: t.n,
+        text: t.text, answer: show ? (t.answer || null) : null, solution: show ? (t.solution || null) : null,
+        level: t.level || null
+      };
+    }),
+    hwOverrides,
+    hwSubmissions: subs.map(x => subOut(x, fBy[x.id]))
+  };
+}
+
+// ДЗ, задачи, личные сроки и оценки пишет только персонал
+async function putHw(request, env, sql, me) {
+  if (!isStaff(me)) return bad('Задания пишет только учитель', 403);
+  const center = CENTER(env);
+  const b = await request.json();
+  const hws = Array.isArray(b.homeworks) ? b.homeworks.filter(h => h && HW_ID.test(String(h.id))) : null;
+
+  if (hws) {
+    for (const h of hws) {
+      const pub = Number(h.publishAt), due = Number(h.dueAt);
+      if (!pub || !due || due < pub) return bad('У задания «' + String(h.title || h.id).slice(0, 40) + '» срок раньше публикации');
+      const mode = ['photo', 'video', 'any'].indexOf(h.mode) >= 0 ? h.mode : 'photo';
+      const target = { groupIds: (h.target && h.target.groupIds) || [], studentIds: (h.target && h.target.studentIds) || [] };
+      await sql`insert into homeworks (id, center_id, title, topic_ids, target, mode, explain_video, publish_at, due_at,
+                   late_window_h, state, created_by, archived_at)
+                 values (${h.id}, ${center}, ${String(h.title || 'ДЗ').slice(0, 200)}, ${h.topicIds || []}, ${JSON.stringify(target)},
+                   ${mode}, ${!!h.explainVideo}, ${new Date(pub).toISOString()}, ${new Date(due).toISOString()},
+                   ${Math.max(0, Math.min(24 * 30, Number(h.lateWindowH) || 0))}, ${h.state === 'draft' ? 'draft' : 'scheduled'},
+                   ${h.createdBy || me.sub}, null)
+                 on conflict (id) do update set title = excluded.title, topic_ids = excluded.topic_ids,
+                   target = excluded.target, mode = excluded.mode, explain_video = excluded.explain_video,
+                   publish_at = excluded.publish_at, due_at = excluded.due_at, late_window_h = excluded.late_window_h,
+                   state = excluded.state, archived_at = null
+                 where homeworks.center_id = excluded.center_id`;
+    }
+    const keep = hws.map(h => h.id);
+    await sql`update homeworks set archived_at = now()
+               where center_id = ${center} and archived_at is null and not (id = any(${keep}))`;
+  }
+
+  const ownRows = await sql`select id from homeworks where center_id = ${center}`;
+  const own = new Set(ownRows.map(r => r.id));
+
+  if (Array.isArray(b.hwTasks) && hws) {
+    const sent = hws.map(h => h.id).filter(id => own.has(id));
+    const tasks = b.hwTasks.filter(t => t && HW_ID.test(String(t.id)) && own.has(t.hwId));
+    const keepT = tasks.map(t => t.id);
+    if (sent.length) await sql`delete from homework_tasks where hw_id = any(${sent}) and not (id = any(${keepT}))`;
+    for (const t of tasks) {
+      await sql`insert into homework_tasks (id, hw_id, student_id, topic_id, n, text, answer, solution, level)
+                 values (${t.id}, ${t.hwId}, ${t.studentId || null}, ${t.topicId || null}, ${Number(t.n) || 1},
+                   ${String(t.text || '').slice(0, 4000)}, ${t.answer || null}, ${t.solution || null}, ${t.level || null})
+                 on conflict (id) do update set student_id = excluded.student_id, topic_id = excluded.topic_id,
+                   n = excluded.n, text = excluded.text, answer = excluded.answer,
+                   solution = excluded.solution, level = excluded.level`;
+    }
+  }
+
+  if (b.hwOverrides && typeof b.hwOverrides === 'object' && hws) {
+    const sent = hws.map(h => h.id).filter(id => own.has(id));
+    if (sent.length) await sql`delete from homework_overrides where hw_id = any(${sent})`;
+    for (const hwId of Object.keys(b.hwOverrides)) {
+      if (!own.has(hwId)) continue;
+      const m = b.hwOverrides[hwId] || {};
+      for (const sid of Object.keys(m)) {
+        if (!Number(m[sid])) continue;
+        await sql`insert into homework_overrides (hw_id, student_id, due_at)
+                   values (${hwId}, ${sid}, ${new Date(Number(m[sid])).toISOString()})
+                   on conflict (hw_id, student_id) do update set due_at = excluded.due_at`;
+      }
+    }
+  }
+
+  // оценка, отклонение, пересдача; ручная оценка без сдачи создаёт пустую сдачу
+  if (Array.isArray(b.hwSubmissions)) {
+    for (const x of b.hwSubmissions) {
+      if (!x || !HW_ID.test(String(x.id)) || !own.has(x.hwId)) continue;
+      const g = (x.grade === null || x.grade === undefined) ? null : Math.max(0, Math.min(10, Math.round(Number(x.grade))));
+      await sql`insert into homework_submissions (id, hw_id, student_id, submitted_at, late, grade, rejected, archived,
+                   confirmed_by, confirmed_at)
+                 values (${x.id}, ${x.hwId}, ${x.studentId}, ${new Date(Number(x.submittedAt) || Date.now()).toISOString()},
+                   ${!!x.late}, ${g}, ${!!x.rejected}, ${!!x.archived},
+                   ${g === null && !x.rejected ? null : me.sub}, ${g === null && !x.rejected ? null : new Date().toISOString()})
+                 on conflict (id) do update set grade = excluded.grade, rejected = excluded.rejected,
+                   archived = excluded.archived, confirmed_by = excluded.confirmed_by, confirmed_at = excluded.confirmed_at`;
+    }
+  }
+
+  await sql`insert into audit_log (center_id, actor_id, action, payload)
+             values (${center}, ${me.sub}, 'hw.push', ${JSON.stringify({
+               homeworks: (hws || []).length, tasks: (b.hwTasks || []).length, grades: (b.hwSubmissions || []).length
+             })})`;
+  return ok({ ok: true });
+}
+
+// сдача ученика: окно проверяет сервер по своему времени
+async function submitHw(request, env, sql, me, hwId) {
+  if (isStaff(me)) return bad('Сдаёт только ученик', 403);
+  const center = CENTER(env);
+  const b = await request.json();
+  const h = (await sql`select * from homeworks where id = ${hwId} and center_id = ${center} and archived_at is null`)[0];
+  if (!h || h.state !== 'scheduled') return bad('Нет такого задания', 404);
+  const u = (await sql`select group_id from app_users where id = ${me.sub}`)[0];
+  if (!hwTargets(h.target, me.sub, u ? u.group_id : null)) return bad('Это задание назначено не вам', 403);
+
+  const now = Date.now();
+  if (msOf(h.publish_at) > now) return bad('Задание ещё не опубликовано', 403);
+  const o = (await sql`select due_at from homework_overrides where hw_id = ${hwId} and student_id = ${me.sub}`)[0];
+  const due = msOf(o ? o.due_at : h.due_at);
+  if (now > due + (h.late_window_h || 0) * 3600e3) return bad('Сдача закрыта — срок и окно просрочки прошли', 403);
+
+  const id = String(b.id || '');
+  if (!HW_ID.test(id)) return bad('Нет id сдачи');
+  const dup = await sql`select id from homework_submissions where id = ${id}`;
+  if (dup.length) return ok({ ok: true, dup: true });
+
+  const files = (Array.isArray(b.files) ? b.files : [])
+    .filter(f => f && (f.kind === 'photo' || f.kind === 'video') && /\/photo\/hw\/[a-f0-9]{24}\.(jpg|png|webp|mp4|webm|mov)$/.test(String(f.url)))
+    .slice(0, 8);
+  const ph = files.filter(f => f.kind === 'photo').length, vd = files.filter(f => f.kind === 'video').length;
+  if (h.mode === 'photo' && !ph) return bad('Нужно хотя бы одно фото решения');
+  if (h.mode === 'video' && !vd) return bad('Нужно видео решения');
+  if (!files.length) return bad('Нет файлов');
+  if (h.explain_video && !vd) return bad('Нужно видео-объяснение');
+
+  const prev = await sql`select id, grade, rejected from homework_submissions
+                          where hw_id = ${hwId} and student_id = ${me.sub} and not archived`;
+  if (prev.some(p => p.grade !== null || p.rejected)) return bad('Работа уже оценена — пересдачу открывает учитель', 409);
+  if (prev.length) await sql`update homework_submissions set archived = true
+                              where hw_id = ${hwId} and student_id = ${me.sub} and not archived`;
+
+  const late = now > due;
+  await sql`insert into homework_submissions (id, hw_id, student_id, submitted_at, late)
+             values (${id}, ${hwId}, ${me.sub}, ${new Date(now).toISOString()}, ${late})`;
+  for (let i = 0; i < files.length; i++) {
+    await sql`insert into submission_files (submission_id, ord, url, kind) values (${id}, ${i}, ${files[i].url}, ${files[i].kind})`;
+  }
+  return ok({ ok: true, submission: { id, hwId, studentId: me.sub, files, submittedAt: now, late, grade: null, rejected: false, archived: false, ai: { state: 'none' } } });
+}
+
+// ─────────────────────────────────── фото и видео (R2)
+// Ключ случайный, 24 hex — угадать нельзя, поэтому чтение открыто:
+// <img>/<video> не умеют посылать заголовок авторизации.
+
+async function photoPut(request, env) {
+  if (!env.PHOTOS) return bad('R2-бакет PHOTOS не привязан', 500);
+  const b = await request.json();
+  const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(String(b.dataUrl || ''));
+  if (!m) return bad('Ожидается data:image/…;base64');
+  const bytes = unb64u(m[2].replace(/\+/g, '-').replace(/\//g, '_'));
+  if (bytes.length > 700 * 1024) return bad('Файл больше 700 КБ — сожмите сильнее');
+  const kind = ['questions', 'answers', 'proofs', 'hw'].indexOf(String(b.kind)) >= 0 ? b.kind : 'answers';
+  const key = kind + '/' + rndHex(12) + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]);
+  await env.PHOTOS.put(key, bytes, { httpMetadata: { contentType: 'image/' + m[1] } });
+  return ok({ url: '/api/photo/' + key });
+}
+
+// видео ДЗ: сырое тело запроса, до 25 МБ (Gemini принимает его через File API на этапе B)
+const VIDEO_EXT = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+const VIDEO_MAX = 25 * 1024 * 1024;
+
+async function uploadRaw(request, env) {
+  if (!env.PHOTOS) return bad('R2-бакет PHOTOS не привязан', 500);
+  const ct = String(request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const ext = VIDEO_EXT[ct];
+  if (!ext) return bad('Ожидается видео mp4, webm или mov');
+  if (Number(request.headers.get('content-length') || 0) > VIDEO_MAX) return bad('Видео больше 25 МБ', 413);
+  const buf = await request.arrayBuffer();
+  if (!buf.byteLength) return bad('Пустой файл');
+  if (buf.byteLength > VIDEO_MAX) return bad('Видео больше 25 МБ', 413);
+  const key = 'hw/' + rndHex(12) + '.' + ext;
+  await env.PHOTOS.put(key, buf, { httpMetadata: { contentType: ct } });
+  return ok({ url: '/api/photo/' + key, kind: 'video' });
+}
+
+const MEDIA_TYPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+
+function parseRange(h) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(h || '').trim());
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  if (m[1] === '') return { suffix: Number(m[2]) };
+  return m[2] === '' ? { offset: Number(m[1]) } : { offset: Number(m[1]), length: Number(m[2]) - Number(m[1]) + 1 };
+}
+
+async function photoGet(key, env, request) {
+  if (!env.PHOTOS) return bad('R2-бакет PHOTOS не привязан', 500);
+  const km = /^(questions|answers|proofs|hw)\/[a-f0-9]{24}\.(jpg|png|webp|mp4|webm|mov)$/.exec(key);
+  if (!km) return bad('Нет такого файла', 404);
+  // Range нужен видео: без 206 Safari на iPhone не проигрывает ролик
+  const range = request ? parseRange(request.headers.get('range')) : null;
+  const obj = await env.PHOTOS.get(key, range ? { range } : undefined);
+  if (!obj) return bad('Нет такого файла', 404);
+  const h = {
+    'content-type': obj.httpMetadata?.contentType || MEDIA_TYPE[km[2]] || 'application/octet-stream',
+    'cache-control': 'public, max-age=31536000, immutable',
+    'accept-ranges': 'bytes'
+  };
+  if (range && obj.size) {
+    const off = range.suffix !== undefined ? Math.max(0, obj.size - range.suffix) : range.offset;
+    const len = range.suffix !== undefined ? Math.min(range.suffix, obj.size) : (range.length !== undefined ? range.length : obj.size - off);
+    h['content-range'] = 'bytes ' + off + '-' + (off + len - 1) + '/' + obj.size;
+    h['content-length'] = String(len);
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  return new Response(obj.body, { headers: h });
+}

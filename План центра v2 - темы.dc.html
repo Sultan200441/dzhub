@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/modernist-431d9742-70e0-4667-871f-52bebde986f6/styles.css" />
+<script src="_ds/modernist-431d9742-70e0-4667-871f-52bebde986f6/_ds_bundle.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+  a { color: var(--color-accent-700); text-decoration: none; }
+  a:hover { color: var(--color-accent); text-decoration: underline; }
+  ::selection { background: color-mix(in srgb, var(--color-accent) 28%, transparent); }
+</style>
+</helmet>
+
+<div style="min-width: 1080px; background: var(--color-bg);">
+
+  <header style="border-bottom: 2px solid var(--color-divider);">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 60px 48px 38px; display: grid; gap: 24px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="display: inline-block; width: 12px; height: 12px; background: var(--color-accent);"></span>
+        <span style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600;">План центра · v2 · темы, банк вопросов, карточки учителя</span>
+      </div>
+      <h1 style="margin: 0; font-size: 58px; line-height: 1.0; letter-spacing: -0.03em; max-width: 24ch;">Темы вместо пачек по двадцать</h1>
+      <p style="margin: 0; max-width: 70ch; font-size: 19px; line-height: 1.55; text-wrap: pretty;">Ось «Центра» переезжает с варианта теста на <b>тему</b>. Вопросы добавляются в тему, ученик выбирает несколько тем или все и получает тест ровно по ним, а учитель видит класс карточками: кто сдал, как сдал и на какой теме упал.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <span class="tag tag-outline">Тема — корневой объект</span>
+        <span class="tag tag-outline">Выбор тем → тест</span>
+        <span class="tag tag-outline">Карточки по темам</span>
+        <span class="tag tag-accent">Кабинет учителя карточками</span>
+      </div>
+    </div>
+  </header>
+
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 48px 140px; display: grid; grid-template-columns: 216px 1fr; gap: 64px; align-items: start;">
+
+    <nav style="position: sticky; top: 28px; padding-top: 44px; display: grid; gap: 0; font-size: 13px;">
+      <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; padding-bottom: 10px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Содержание</div>
+      <a href="#change" style="padding: 9px 0; border-top: 2px solid var(--color-divider); color: var(--color-text);">00 · Что меняется</a>
+      <a href="#topics" style="padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); color: var(--color-text);">01 · Тема и банк вопросов</a>
+      <a href="#build" style="padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); color: var(--color-text);">02 · Сборка теста по темам</a>
+      <a href="#screens" style="padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); color: var(--color-text);">03 · Экраны</a>
+      <a href="#cards" style="padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); color: var(--color-text);">04 · Карточки · мокапы</a>
+      <a href="#data" style="padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); color: var(--color-text);">05 · Данные</a>
+      <a href="#rules" style="padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); color: var(--color-text);">06 · Правила</a>
+      <a href="#prompt" style="padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent); border-bottom: 2px solid var(--color-divider); color: var(--color-text);">07 · Промпт</a>
+    </nav>
+
+    <main style="display: grid; gap: 0; min-width: 0; padding-top: 44px;">
+
+      <section id="change" style="display: grid; gap: 24px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">00 — СДВИГ</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Ось продукта — тема</h2>
+          <p style="margin: 0; max-width: 70ch; font-size: 17px; line-height: 1.6; text-wrap: pretty;">В работающем прототипе банк нарезан механически: подряд по двадцать вопросов, «Топ 1», «Топ 2», «1–20», «21–40». Это удобно программе и бесполезно человеку: ученик не может тренировать дедукцию отдельно от планирования урока, а учитель не может сказать, какая тема провалена — только «во второй двадцатке хуже».</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2px 1fr; border: 2px solid var(--color-divider);">
+          <div style="padding: 24px; display: grid; gap: 12px; align-content: start;">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Было</div>
+            <div style="font-family: var(--font-heading); font-weight: 800; font-size: 15px; line-height: 1.4;">класс → вариант теста → 20 случайных вопросов → балл</div>
+            <ul style="margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.5;">
+              <li>Группы вопросов — срез массива, а не смысл.</li>
+              <li>Слабая тема выводится вручную, глазами по номерам.</li>
+              <li>Добавить вопрос = дописать строку в конец файла.</li>
+              <li>Карточки повторения привязаны к «двадцатке».</li>
+            </ul>
+          </div>
+          <div style="background: var(--color-divider);"></div>
+          <div style="padding: 24px; display: grid; gap: 12px; align-content: start; background: var(--color-surface);">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Стало</div>
+            <div style="font-family: var(--font-heading); font-weight: 800; font-size: 15px; line-height: 1.4;">тема → банк вопросов → набор тем → тест → попытка → карточка</div>
+            <ul style="margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.5;">
+              <li>Тема — объект с названием, порядком и счётчиком вопросов.</li>
+              <li>Ученик отмечает темы (несколько или все) и жмёт одну кнопку.</li>
+              <li>Каждый балл автоматически разложен по темам.</li>
+              <li>Карточки повторения — по той же теме, что и тест.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="border-left: 6px solid var(--color-accent); background: var(--color-accent-100); padding: 22px 26px; display: grid; gap: 8px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Одно правило, из которого следует всё остальное</div>
+          <p style="margin: 0; max-width: 76ch; font-size: 15.5px; line-height: 1.55;">Вопрос без темы сохранить нельзя. Всё в продукте — тесты, карточки, статистика ученика, тепловая карта класса — считается через <code style="font-family: ui-monospace, Menlo, monospace; background: var(--color-neutral-200); padding: 1px 5px;">topic_id</code>. Как только появится вопрос «без темы, потом разберём», аналитика начнёт врать.</p>
+        </div>
+
+        <sc-if value="{{ showPhotoPath }}" hint-placeholder-val="{{ true }}">
+        <div style="border: 2px solid var(--color-divider); padding: 22px 24px; display: grid; gap: 8px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Что с бумагой и фото</div>
+          <p style="margin: 0; max-width: 76ch; font-size: 15px; line-height: 1.55;">Онлайн-тест по темам становится основным способом получить попытку. Загрузка фото из v1 остаётся вторым способом для тех, кто пишет на бумаге: у попытки есть поле <code style="font-family: ui-monospace, Menlo, monospace; background: var(--color-neutral-200); padding: 1px 5px;">score_source: online | photo</code>, а карточка результата выглядит одинаково в обоих случаях. Если бумага больше не нужна — выключи этот блок в настройках документа и вычеркни экран «Загрузка пачки» из промпта.</p>
+        </div>
+        </sc-if>
+      </section>
+
+      <hr class="hr" style="margin: 60px 0;" />
+
+      <section id="topics" style="display: grid; gap: 24px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">01 — БАНК</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Тема и как в неё попадают вопросы</h2>
+          <p style="margin: 0; max-width: 70ch; font-size: 17px; line-height: 1.6; text-wrap: pretty;">Существующие 240+ вопросов по методике преподавания математики режутся на 12 тем. Ниже — рабочая нарезка: она не выдумана, а собрана по повторяющимся формулировкам банка.</p>
+        </div>
+
+        <table class="table" style="width: 100%;">
+          <thead>
+            <tr>
+              <th style="text-align: left; width: 56px;">№</th>
+              <th style="text-align: left;">Тема</th>
+              <th style="text-align: left; width: 120px;">Вопросов</th>
+              <th style="text-align: left; width: 160px;">Тип вопросов</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td>Әдістеме ғылымы: пән, міндеттері, әдістемелік жүйе</td><td>26</td><td>один ответ</td></tr>
+            <tr><td>02</td><td>Дидактикалық қағидалар мен оқыту әдістері</td><td>31</td><td>смешанный</td></tr>
+            <tr><td>03</td><td>Таным әдістері: анализ, синтез, индукция, дедукция, аналогия, модельдеу</td><td>34</td><td>смешанный</td></tr>
+            <tr><td>04</td><td>Математикалық ұғымдар, анықтамалар, жіктеу</td><td>28</td><td>смешанный</td></tr>
+            <tr><td>05</td><td>Математикалық сөйлемдер: аксиома, теорема, постулат, пайым</td><td>24</td><td>смешанный</td></tr>
+            <tr><td>06</td><td>Теоремаларды дәлелдеу тәсілдері</td><td>12</td><td>несколько ответов</td></tr>
+            <tr><td>07</td><td>Есептер: жіктелуі, шешу кезеңдері, дидактикалық мақсаты</td><td>29</td><td>смешанный</td></tr>
+            <tr><td>08</td><td>Сабақ: түрлері, құрылымы, талдау</td><td>27</td><td>смешанный</td></tr>
+            <tr><td>09</td><td>Жоспарлау: ұзақ және қысқа мерзімді жоспар</td><td>14</td><td>один ответ</td></tr>
+            <tr><td>10</td><td>Бақылау, бағалау, өзіндік жұмыстар</td><td>21</td><td>смешанный</td></tr>
+            <tr><td>11</td><td>Мектеп курсының мазмұны: сан, функция, геометрия</td><td>23</td><td>смешанный</td></tr>
+            <tr><td>12</td><td>Сыныптан тыс жұмыстар, оқулықтар, интербелсенді оқыту</td><td>18</td><td>несколько ответов</td></tr>
+          </tbody>
+        </table>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--color-divider);">
+          <div style="padding: 22px; display: grid; gap: 10px; align-content: start; border-right: 2px solid var(--color-divider);">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Способ 1 · по одному</div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5;">Форма: тема, текст вопроса, до 7 вариантов, отметка верных, вес. Тема выбрана заранее и не спрашивается второй раз. Сохранил — форма осталась открытой и пустой, вопросы вводят подряд.</p>
+          </div>
+          <div style="padding: 22px; display: grid; gap: 10px; align-content: start; border-right: 2px solid var(--color-divider);">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Способ 2 · вставка списком</div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5;">Большое поле: вставил массив в том же виде, в каком он лежит в текущем файле — <code style="font-family: ui-monospace, Menlo, monospace;">q</code>, <code style="font-family: ui-monospace, Menlo, monospace;">opts</code>, <code style="font-family: ui-monospace, Menlo, monospace;">correct</code>. Тема указывается один раз на всю вставку, парсер показывает «распознано 34 вопроса, 2 с ошибкой» и даёт править до записи.</p>
+          </div>
+          <div style="padding: 22px; display: grid; gap: 10px; align-content: start;">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Способ 3 · перенос темы</div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5;">В банке выделил вопросы галочками → «Перенести в тему». Нужен, потому что первая нарезка 240 вопросов всё равно будет неточной, и чинить её придётся пачками, а не по одному.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr class="hr" style="margin: 60px 0;" />
+
+      <section id="build" style="display: grid; gap: 24px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">02 — СБОРКА</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Выбрал темы — получил тест</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); border: 2px solid var(--color-divider);">
+          <div style="padding: 22px; display: grid; gap: 8px; align-content: start; border-right: 2px solid var(--color-divider);">
+            <div style="font-size: 26px; font-family: var(--font-heading); font-weight: 800; color: var(--color-accent);">1</div>
+            <div style="font-size: 14px; font-weight: 600;">Отметить темы</div>
+            <p style="margin: 0; font-size: 13.5px; line-height: 1.45;">Карточки тем с чекбоксом. Сверху две кнопки: «Все темы» и «Снять». Внизу липкая строка: «5 тем · 143 вопроса доступно».</p>
+          </div>
+          <div style="padding: 22px; display: grid; gap: 8px; align-content: start; border-right: 2px solid var(--color-divider);">
+            <div style="font-size: 26px; font-family: var(--font-heading); font-weight: 800; color: var(--color-accent);">2</div>
+            <div style="font-size: 14px; font-weight: 600;">Длина и время</div>
+            <p style="margin: 0; font-size: 13.5px; line-height: 1.45;">Сегмент 10 / 20 / 40 / все. Таймер: без ограничения или 1 минута на вопрос. По умолчанию 20 вопросов — это то, к чему привыкли.</p>
+          </div>
+          <div style="padding: 22px; display: grid; gap: 8px; align-content: start; border-right: 2px solid var(--color-divider);">
+            <div style="font-size: 26px; font-family: var(--font-heading); font-weight: 800; color: var(--color-accent);">3</div>
+            <div style="font-size: 14px; font-weight: 600;">Как делить между темами</div>
+            <p style="margin: 0; font-size: 13.5px; line-height: 1.45;">По умолчанию пропорционально размеру темы. Второй режим — равномерно, по 4 вопроса с каждой. Третий — «добить слабые»: больше вопросов оттуда, где процент ниже.</p>
+          </div>
+          <div style="padding: 22px; display: grid; gap: 8px; align-content: start;">
+            <div style="font-size: 26px; font-family: var(--font-heading); font-weight: 800; color: var(--color-accent);">4</div>
+            <div style="font-size: 14px; font-weight: 600;">Тест</div>
+            <p style="margin: 0; font-size: 13.5px; line-height: 1.45;">Порядок вопросов и вариантов перемешан. У каждого вопроса подпись темы — ученик видит, что тренирует. Балл: 2 за полностью верный, 1 за частично, 0 иначе.</p>
+          </div>
+        </div>
+
+        <div style="border: 2px solid var(--color-divider); background: var(--color-surface); padding: 24px; display: grid; gap: 12px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Что уже работает и переписывать не надо</div>
+          <p style="margin: 0; max-width: 80ch; font-size: 15px; line-height: 1.6;">Логин и пароль без почты, до семи вариантов A–G, вопросы с несколькими верными ответами, частичный балл, перемешивание вариантов, история попыток, разбор ошибок и переворот карточки — всё это в прототипе есть и работает. Меняется только то, как вопросы сгруппированы, и то, что видит учитель. Отдельно: в исходном массиве индексы верных ответов начинаются с единицы — при переносе в базу приведи к нулю один раз и запиши это в миграцию.</p>
+        </div>
+      </section>
+
+      <hr class="hr" style="margin: 60px 0;" />
+
+      <section id="screens" style="display: grid; gap: 24px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">03 — ЭКРАНЫ</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Два кабинета, один банк</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2px 1fr; border: 2px solid var(--color-divider);">
+          <div style="padding: 24px; display: grid; gap: 12px; align-content: start;">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Ученик · 5 экранов</div>
+            <ol style="margin: 0; padding-left: 20px; display: grid; gap: 7px; font-size: 14.5px; line-height: 1.5;">
+              <li><b>Темы</b> — сетка карточек: номер, название, сколько вопросов, свой процент. Отсюда и тест, и карточки.</li>
+              <li><b>Составить тест</b> — отметил темы, длину и режим деления, кнопка «Начать».</li>
+              <li><b>Тест</b> — вопрос, варианты, точки-навигация по номерам, таймер.</li>
+              <li><b>Результат</b> — балл, процент, разница с прошлым разом и <b>полоски по каждой теме</b>. Ниже — разбор неверных.</li>
+              <li><b>Карточки</b> — флешкарты выбранной темы: вопрос → переворот → верные варианты. «Знаю» / «Повторить» пишутся в прогресс темы.</li>
+            </ol>
+          </div>
+          <div style="background: var(--color-divider);"></div>
+          <div style="padding: 24px; display: grid; gap: 12px; align-content: start; background: var(--color-surface);">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Учитель · 5 экранов</div>
+            <ol style="margin: 0; padding-left: 20px; display: grid; gap: 7px; font-size: 14.5px; line-height: 1.5;">
+              <li><b>Класс</b> — карточки учеников по последней попытке: кто сдал, с каким процентом, куда движется. Фильтр «не сдали», «не проходили», сортировка по проценту и по дате.</li>
+              <li><b>Темы класса</b> — тепловая карта ученик × тема, проценты в клетках. Слабый столбец = тему надо объяснить заново.</li>
+              <li><b>Ученик</b> — лента попыток сверху вниз, линия динамики, слабые темы за всё время.</li>
+              <li><b>Попытка</b> — вопрос за вопросом: что выбрал, что верно, сколько дали баллов, из какой темы вопрос.</li>
+              <li><b>Банк вопросов</b> — темы слева, вопросы справа, три способа добавления, перенос между темами.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div style="border: 2px solid var(--color-divider); padding: 22px 24px; display: grid; gap: 8px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Порог «сдал»</div>
+          <p style="margin: 0; max-width: 76ch; font-size: 15px; line-height: 1.55;">Один параметр центра, по умолчанию <b>{{ passThreshold }}%</b> от максимума. Он копируется в попытку в момент завершения и потом не меняется: подняли порог в сентябре — августовские карточки остались как были. Порог показывается на карточке рядом со статусом, чтобы «не сдал» не выглядел приговором без шкалы.</p>
+        </div>
+      </section>
+
+      <hr class="hr" style="margin: 60px 0;" />
+
+      <section id="cards" style="display: grid; gap: 28px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">04 — КАРТОЧКИ</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Единица интерфейса</h2>
+          <p style="margin: 0; max-width: 70ch; font-size: 17px; line-height: 1.6; text-wrap: pretty;">Ниже — не иллюстрации, а сами карточки в дизайн-системе: их можно собирать как есть. Пять уровней чтения карточки результата: <b>кто → сколько → лучше или хуже → на какой теме упал → чем подтверждено</b>.</p>
+        </div>
+
+        <div style="display: grid; gap: 14px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Учитель · экран «Класс» · карточки учеников</div>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+
+            <div style="border: 2px solid var(--color-divider); background: var(--color-neutral-100); display: grid; gap: 0;">
+              <div style="padding: 16px 20px; border-bottom: 2px solid var(--color-divider); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="tag tag-neutral">11 А</span>
+                <span class="tag tag-outline">5 тем</span>
+                <span style="margin-left: auto; font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">12 авг · 12 мин</span>
+              </div>
+              <div style="padding: 20px; display: grid; gap: 16px;">
+                <div style="display: grid; gap: 6px;">
+                  <div style="font-family: var(--font-heading); font-weight: 800; font-size: 19px; letter-spacing: -0.01em;">Мұхамедова Айгерім</div>
+                  <div style="display: flex; align-items: baseline; gap: 14px;">
+                    <span style="font-family: var(--font-heading); font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -0.03em;">34<span style="font-size: 24px; color: color-mix(in srgb, var(--color-text) 45%, transparent);">/40</span></span>
+                    <span style="font-family: var(--font-heading); font-weight: 800; font-size: 22px;">85%</span>
+                    <span style="font-size: 14px; font-weight: 600; color: var(--color-accent-700);">+12 п.п.</span>
+                  </div>
+                </div>
+                <div style="display: grid; gap: 6px;">
+                  <div style="height: 14px; border: 2px solid var(--color-divider); display: grid; grid-template-columns: 85fr 15fr;">
+                    <div style="background: var(--color-neutral-900);"></div>
+                    <div></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">
+                    <span>СДАЛ · порог {{ passThreshold }}%</span>
+                    <span>попытка 6</span>
+                  </div>
+                </div>
+                <div style="display: grid; gap: 7px;">
+                  <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">По темам</div>
+                  <div style="display: grid; gap: 5px; font-size: 13px;">
+                    <div style="display: grid; grid-template-columns: 1fr 56px 88px; gap: 10px; align-items: center;">
+                      <span>03 · Таным әдістері</span>
+                      <span style="font-family: ui-monospace, Menlo, monospace; text-align: right;">41%</span>
+                      <div style="height: 8px; background: var(--color-neutral-300); display: grid; grid-template-columns: 41fr 59fr;"><div style="background: var(--color-accent);"></div><div></div></div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 56px 88px; gap: 10px; align-items: center;">
+                      <span>07 · Есептер</span>
+                      <span style="font-family: ui-monospace, Menlo, monospace; text-align: right;">67%</span>
+                      <div style="height: 8px; background: var(--color-neutral-300); display: grid; grid-template-columns: 67fr 33fr;"><div style="background: var(--color-neutral-800);"></div><div></div></div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 56px 88px; gap: 10px; align-items: center;">
+                      <span>05 · Математикалық сөйлемдер</span>
+                      <span style="font-family: ui-monospace, Menlo, monospace; text-align: right;">100%</span>
+                      <div style="height: 8px; background: var(--color-neutral-300); display: grid; grid-template-columns: 100fr 0fr;"><div style="background: var(--color-neutral-800);"></div><div></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; padding-top: 4px;">
+                  <button class="btn btn-primary btn-sm" type="button">Разбор</button>
+                  <button class="btn btn-secondary btn-sm" type="button">Ответы</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="border: 2px solid var(--color-accent); background: var(--color-accent-100); display: grid; gap: 0;">
+              <div style="padding: 16px 20px; border-bottom: 2px solid var(--color-accent); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="tag tag-accent">Не сдал</span>
+                <span class="tag tag-outline">2 темы</span>
+                <span style="margin-left: auto; font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: var(--color-accent-700);">12 авг · 4 мин</span>
+              </div>
+              <div style="padding: 20px; display: grid; gap: 16px;">
+                <div style="display: grid; gap: 6px;">
+                  <div style="font-family: var(--font-heading); font-weight: 800; font-size: 19px; letter-spacing: -0.01em;">Сәрсенов Дамир</div>
+                  <div style="display: flex; align-items: baseline; gap: 14px;">
+                    <span style="font-family: var(--font-heading); font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -0.03em; color: var(--color-accent-700);">14<span style="font-size: 24px; color: color-mix(in srgb, var(--color-accent-700) 55%, transparent);">/40</span></span>
+                    <span style="font-family: var(--font-heading); font-weight: 800; font-size: 22px; color: var(--color-accent-700);">35%</span>
+                    <span style="font-size: 14px; font-weight: 600;">−9 п.п.</span>
+                  </div>
+                </div>
+                <div style="display: grid; gap: 6px;">
+                  <div style="height: 14px; border: 2px solid var(--color-accent-700); display: grid; grid-template-columns: 35fr 65fr;">
+                    <div style="background: var(--color-accent);"></div>
+                    <div></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: var(--color-accent-700);">
+                    <span>НЕ СДАЛ · порог {{ passThreshold }}%</span>
+                    <span>попытка 2</span>
+                  </div>
+                </div>
+                <div style="display: grid; gap: 7px;">
+                  <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Что случилось</div>
+                  <ul style="margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; line-height: 1.45;">
+                    <li>Взял только 2 темы из 12 — узкий тест, процент нельзя сравнивать с классом.</li>
+                    <li>4 минуты на 20 вопросов: флаг <code style="font-family: ui-monospace, Menlo, monospace;">too_fast</code>.</li>
+                    <li>03 · Таным әдістері — 12%, восемь неверных подряд.</li>
+                  </ul>
+                </div>
+                <div style="display: flex; gap: 8px; padding-top: 4px;">
+                  <button class="btn btn-primary btn-sm" type="button">Открыть разбор</button>
+                  <button class="btn btn-secondary btn-sm" type="button">Назначить темы</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <p style="margin: 0; max-width: 80ch; font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 70%, transparent);">Правило из v1 остаётся: проблема рисуется на самой карточке, а не в отдельном разделе «нарушения». Красная карточка — это не ошибка системы, это состояние ученика, которое надо увидеть за секунду.</p>
+        </div>
+
+        <div style="display: grid; gap: 14px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Ученик · экран «Темы» · выбор для теста</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+
+            <div style="border: 2px solid var(--color-accent); background: var(--color-accent-100); padding: 18px; display: grid; gap: 12px; align-content: start;">
+              <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <span style="font-family: var(--font-heading); font-weight: 800; font-size: 30px; line-height: 1; color: var(--color-accent-700);">03</span>
+                <span style="margin-left: auto; width: 20px; height: 20px; border: 2px solid var(--color-accent-700); background: var(--color-accent); display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; line-height: 1;">✓</span>
+              </div>
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; line-height: 1.3;">Таным әдістері: анализ, синтез, индукция, дедукция</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; color: var(--color-accent-700);">
+                <span>34 вопроса</span>
+                <span>·</span>
+                <span>твои 41%</span>
+              </div>
+              <div style="height: 6px; background: var(--color-accent-200); display: grid; grid-template-columns: 41fr 59fr;"><div style="background: var(--color-accent-700);"></div><div></div></div>
+            </div>
+
+            <div style="border: 2px solid var(--color-divider); background: var(--color-neutral-100); padding: 18px; display: grid; gap: 12px; align-content: start;">
+              <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <span style="font-family: var(--font-heading); font-weight: 800; font-size: 30px; line-height: 1;">07</span>
+                <span style="margin-left: auto; width: 20px; height: 20px; border: 2px solid var(--color-divider); background: transparent;"></span>
+              </div>
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; line-height: 1.3;">Есептер: жіктелуі, шешу кезеңдері</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">
+                <span>29 вопросов</span>
+                <span>·</span>
+                <span>твои 67%</span>
+              </div>
+              <div style="height: 6px; background: var(--color-neutral-300); display: grid; grid-template-columns: 67fr 33fr;"><div style="background: var(--color-neutral-800);"></div><div></div></div>
+            </div>
+
+            <div style="border: 2px solid var(--color-divider); background: var(--color-neutral-100); padding: 18px; display: grid; gap: 12px; align-content: start;">
+              <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <span style="font-family: var(--font-heading); font-weight: 800; font-size: 30px; line-height: 1;">09</span>
+                <span style="margin-left: auto; width: 20px; height: 20px; border: 2px solid var(--color-divider); background: transparent;"></span>
+              </div>
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; line-height: 1.3;">Жоспарлау: ұзақ және қысқа мерзімді жоспар</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">
+                <span>14 вопросов</span>
+                <span>·</span>
+                <span>не проходил</span>
+              </div>
+              <div style="height: 6px; background: var(--color-neutral-300);"></div>
+            </div>
+
+          </div>
+          <div style="border: 2px solid var(--color-divider); background: var(--color-surface); padding: 14px 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <span style="font-size: 13px; font-family: ui-monospace, Menlo, monospace;">Выбрано: 1 тема · 34 вопроса доступно</span>
+            <div style="display: flex; gap: 8px; margin-left: auto;">
+              <button class="btn btn-ghost btn-sm" type="button">Все темы</button>
+              <button class="btn btn-secondary btn-sm" type="button">Карточки</button>
+              <button class="btn btn-primary btn-sm" type="button">Тест по выбранным</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: 14px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Ученик · экран «Карточки» · две стороны одной флешкарты</div>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="border: 2px solid var(--color-divider); background: var(--color-neutral-100); display: grid; gap: 0;">
+              <div style="padding: 14px 20px; border-bottom: 2px solid var(--color-divider); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-family: ui-monospace, Menlo, monospace;">
+                <span>03 · ТАНЫМ ӘДІСТЕРІ</span>
+                <span>07 / 34</span>
+              </div>
+              <div style="padding: 32px 24px; min-height: 190px; display: grid; align-content: center; gap: 14px;">
+                <div style="font-family: var(--font-heading); font-weight: 700; font-size: 20px; line-height: 1.35;">Танымның логикалық әдістері:</div>
+                <div style="font-size: 13px; color: color-mix(in srgb, var(--color-text) 60%, transparent);">Нажми, чтобы увидеть верные варианты</div>
+              </div>
+              <div style="padding: 14px 20px; border-top: 2px solid var(--color-divider); display: flex; gap: 8px;">
+                <button class="btn btn-secondary btn-sm" type="button">Назад</button>
+                <button class="btn btn-primary btn-sm" style="margin-left: auto;" type="button">Перевернуть</button>
+              </div>
+            </div>
+            <div style="border: 2px solid var(--color-neutral-900); background: var(--color-neutral-900); color: var(--color-neutral-200); display: grid; gap: 0;">
+              <div style="padding: 14px 20px; border-bottom: 2px solid var(--color-neutral-700); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-family: ui-monospace, Menlo, monospace;">
+                <span>03 · ТАНЫМ ӘДІСТЕРІ</span>
+                <span>07 / 34</span>
+              </div>
+              <div style="padding: 28px 24px; min-height: 190px; display: grid; align-content: center; gap: 14px;">
+                <div style="font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-400);">Верно</div>
+                <ul style="margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; line-height: 1.4; color: #fff;">
+                  <li>анализ әдісі</li>
+                  <li>синтез әдісі</li>
+                  <li>индукция әдісі</li>
+                </ul>
+              </div>
+              <div style="padding: 14px 20px; border-top: 2px solid var(--color-neutral-700); display: flex; gap: 8px;">
+                <button class="btn btn-secondary btn-sm" type="button">Повторить</button>
+                <button class="btn btn-primary btn-sm" style="margin-left: auto;" type="button">Знаю</button>
+              </div>
+            </div>
+          </div>
+          <p style="margin: 0; max-width: 80ch; font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 70%, transparent);">«Знаю» и «Повторить» — не украшение: они пишутся в прогресс темы и в следующем тесте влияют на режим «добить слабые». Карточка без записи прогресса — это просто листалка, её делать не стоит.</p>
+        </div>
+
+        <div style="display: grid; gap: 14px;">
+          <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Учитель · экран «Темы класса» · тепловая карта</div>
+          <table class="table" style="width: 100%;">
+            <thead>
+              <tr>
+                <th style="text-align: left;">Ученик</th>
+                <th style="text-align: left; width: 84px;">01</th>
+                <th style="text-align: left; width: 84px;">03</th>
+                <th style="text-align: left; width: 84px;">05</th>
+                <th style="text-align: left; width: 84px;">07</th>
+                <th style="text-align: left; width: 84px;">09</th>
+                <th style="text-align: left; width: 100px;">Итого</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Мұхамедова Айгерім</td><td>92%</td><td style="background: var(--color-accent-200); color: var(--color-accent-800); font-weight: 700;">41%</td><td>100%</td><td>67%</td><td>—</td><td><b>85%</b></td></tr>
+              <tr><td>Ержанов Тимур</td><td>78%</td><td style="background: var(--color-accent-200); color: var(--color-accent-800); font-weight: 700;">50%</td><td>83%</td><td>72%</td><td>60%</td><td><b>71%</b></td></tr>
+              <tr><td>Сәрсенов Дамир</td><td>—</td><td style="background: var(--color-accent-300); color: var(--color-accent-900); font-weight: 700;">12%</td><td>—</td><td>44%</td><td>—</td><td><b>35%</b></td></tr>
+              <tr><td>Қалиева Мадина</td><td>88%</td><td style="background: var(--color-accent-200); color: var(--color-accent-800); font-weight: 700;">46%</td><td>91%</td><td>80%</td><td>75%</td><td><b>79%</b></td></tr>
+              <tr><td style="font-weight: 700;">Средняя по теме</td><td style="font-weight: 700;">86%</td><td style="background: var(--color-accent); color: #fff; font-weight: 700;">44%</td><td style="font-weight: 700;">91%</td><td style="font-weight: 700;">66%</td><td style="font-weight: 700;">68%</td><td style="font-weight: 700;">68%</td></tr>
+            </tbody>
+          </table>
+          <p style="margin: 0; max-width: 80ch; font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 70%, transparent);">Красный столбец — тема, которую провалил весь класс, а не отдельный ученик. Это главный вывод, который в старой нарезке по двадцаткам получить было нельзя. Прочерк — тему не проходили: пустая клетка и нулевая клетка обязаны выглядеть по-разному.</p>
+        </div>
+      </section>
+
+      <hr class="hr" style="margin: 60px 0;" />
+
+      <sc-if value="{{ showData }}" hint-placeholder-val="{{ true }}">
+      <section id="data" style="display: grid; gap: 24px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">05 — ДАННЫЕ</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Что именно сохраняется</h2>
+          <p style="margin: 0; max-width: 70ch; font-size: 17px; line-height: 1.6; text-wrap: pretty;">Примеры записей, а не код. Правь прямо здесь — это техзадание.</p>
+        </div>
+        <pre style="margin: 0; min-width: 0; max-width: 100%; overflow-x: auto; background: var(--color-neutral-900); color: var(--color-neutral-200); padding: 24px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.7;">// ТЕМА — новый корневой объект
+{ "id": "top_03", "center_id": "ctr_07", "subject": "math_method",
+  "no": 3, "code": "MM-03",
+  "title": "Таным әдістері: анализ, синтез, индукция, дедукция",
+  "questions_n": 34, "published": true, "archived_at": null }
+
+// вопрос — тема обязательна, иначе не сохраняем
+{ "id": "qst_1187", "topic_id": "top_03", "kind": "multi",
+  "text": "Танымның логикалық әдістері:",
+  "options": ["анализ әдісі","синтез әдісі","индукция әдісі",
+              "түсіндіру әдісі","көрнекілік әдісі","практикалық әдіс","лекция әдісі"],
+  "correct": [0,1,2],          // 0-based. В старом файле было 1-based — мигрируй один раз
+  "points_max": 2, "difficulty": "base",
+  "source": "paste", "created_by": "usr_612", "archived_at": null }
+
+// набор тем, из которого собран тест
+{ "id": "run_9042", "learner_id": "lrn_5518",
+  "topics_mode": "picked",              // picked | all
+  "topic_ids": ["top_01","top_03","top_05","top_07","top_09"],
+  "item_count": 20, "split": "proportional",   // proportional | even | weak_first
+  "shuffle_options": true, "time_limit_min": 25,
+  "started_at": "2026-08-12T19:40:00+06:00" }
+
+// ПОПЫТКА — то, что учитель видит карточкой
+{ "id": "att_77310", "run_id": "run_9042", "center_id": "ctr_07",
+  "group_id": "grp_11a", "learner_id": "lrn_5518",
+  "state": "finished",                  // in_progress | finished | disputed
+  "score_raw": 34, "score_max": 40, "score_pct": 85, "delta_pct": 12,
+  "passed": true, "pass_threshold": 70, // порог копируется в попытку и не меняется
+  "duration_sec": 742, "score_source": "online",  // online | photo
+  "answers": [
+    { "question_id": "qst_1187", "topic_id": "top_03", "given": [0,2], "score": 1 },
+    { "question_id": "qst_0442", "topic_id": "top_05", "given": [1],   "score": 2 }
+  ],
+  "topic_breakdown": [
+    { "topic_id": "top_03", "asked": 7, "score": 6, "max": 14, "pct": 41 },
+    { "topic_id": "top_05", "asked": 4, "score": 8, "max": 8,  "pct": 100 }
+  ],
+  "flags": [], "finished_at": "2026-08-12T19:52:22+06:00" }
+
+// та же попытка с проблемой — принимаем и помечаем
+{ "id": "att_77311", "learner_id": "lrn_5522",
+  "score_pct": 35, "passed": false, "duration_sec": 214,
+  "flags": ["too_fast","narrow_scope"],
+  "note": "20 вопросов за 4 минуты, взяты 2 темы из 12" }
+
+// сводка по ученику — режется по темам
+{ "learner_id": "lrn_5518", "attempts_n": 6,
+  "avg_pct": 81, "last_pct": 85, "delta_pct": 12, "passed_n": 5,
+  "by_topic": [
+    { "topic_id": "top_03", "asked": 22, "pct": 41, "trend": "flat" },
+    { "topic_id": "top_07", "asked": 18, "pct": 67, "trend": "up" }
+  ] }
+
+// сводка по классу — источник тепловой карты
+{ "group_id": "grp_11a", "learners_n": 24, "passed_n": 17,
+  "avg_pct": 68, "median_pct": 70,
+  "by_topic": [
+    { "topic_id": "top_03", "avg_pct": 44, "fail_n": 15 },
+    { "topic_id": "top_01", "avg_pct": 86, "fail_n": 2 }
+  ],
+  "weak_questions": [ { "question_id": "qst_1187", "fail_pct": 75 } ] }
+
+// прогресс по карточкам — считается отдельно от тестов
+{ "learner_id": "lrn_5518", "topic_id": "top_03",
+  "known": 21, "repeat": 13, "streak_days": 4,
+  "last_seen_at": "2026-08-13T21:10:00+06:00" }
+
+// журнал — кто правил вопрос, тему или балл
+{ "actor_id": "usr_612", "action": "question.topic.move",
+  "entity_id": "qst_1187",
+  "before": { "topic_id": "top_02" }, "after": { "topic_id": "top_03" },
+  "at": "2026-08-13T09:02:00+06:00" }</pre>
+      </section>
+
+      <hr class="hr" style="margin: 60px 0;" />
+      </sc-if>
+
+      <section id="rules" style="display: grid; gap: 24px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">06 — ПРАВИЛА</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Жёсткие правила и что не делаем</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); border: 2px solid var(--color-divider);">
+          <div style="padding: 22px; display: grid; gap: 10px; border-right: 2px solid var(--color-divider);">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Жёсткие правила</div>
+            <ul style="margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.5;">
+              <li>Вопрос без темы не сохраняется. Тема — не тег, а обязательное поле.</li>
+              <li>Ноль выбранных тем — кнопка «Начать» неактивна, без модалки с упрёком.</li>
+              <li>Порог «сдал» и максимум копируются в попытку и потом не меняются.</li>
+              <li>Тему нельзя удалить, пока в ней есть вопросы с историей ответов — только архив.</li>
+              <li>Кривые данные принимаем и помечаем флагом, а не отвергаем.</li>
+              <li>Прочерк и ноль в тепловой карте выглядят по-разному.</li>
+              <li>Учитель видит верные ответы всегда, ученик — только после завершения попытки.</li>
+              <li>Незакрытая попытка — нормальное состояние, к ней возвращаются.</li>
+            </ul>
+          </div>
+          <div style="padding: 22px; display: grid; gap: 10px;">
+            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Не в MVP</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <span class="tag tag-outline">ИИ-генерация вопросов</span>
+              <span class="tag tag-outline">Подтемы и вложенность</span>
+              <span class="tag tag-outline">Кабинет родителя</span>
+              <span class="tag tag-outline">Оплаты</span>
+              <span class="tag tag-outline">Расписание</span>
+              <span class="tag tag-outline">Мобильное приложение</span>
+              <span class="tag tag-outline">Прокторинг</span>
+              <span class="tag tag-outline">КТП и генерация уроков</span>
+            </div>
+            <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.5;">Подтемы — самый заманчивый пункт и самый вредный: двенадцать плоских тем читаются за секунду, дерево из сорока узлов не читается никогда. Вложенность вводить только когда одна тема перевалит за сотню вопросов.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr class="hr" style="margin: 60px 0;" />
+
+      <sc-if value="{{ showPrompt }}" hint-placeholder-val="{{ true }}">
+      <section id="prompt" style="display: grid; gap: 24px; min-width: 0;">
+        <div style="display: grid; gap: 10px;">
+          <div style="font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--color-accent-700);">07 — ПРОМПТ</div>
+          <h2 style="margin: 0; letter-spacing: -0.02em;">Промпт «Центр v2» под копипаст</h2>
+          <p style="margin: 0; max-width: 70ch; font-size: 17px; line-height: 1.6; text-wrap: pretty;">Самодостаточный: в новом чате про этот проект ничего не знают. Заменяет промпт B из документа «Два приложения».</p>
+        </div>
+
+        <div style="border: 2px solid var(--color-divider);">
+          <div style="padding: 18px 22px; border-bottom: 2px solid var(--color-divider); display: flex; align-items: center; gap: 12px; background: var(--color-surface);">
+            <span class="tag tag-accent">Промпт B · v2</span>
+            <span style="font-family: var(--font-heading); font-weight: 800; font-size: 17px;">«Центр» — тесты по темам</span>
+            <button class="btn btn-secondary" style="margin-left: auto;" onClick="{{ copyPrompt }}">{{ copyLabel }}</button>
+          </div>
+          <pre ref="{{ refPrompt }}" style="margin: 0; min-width: 0; max-width: 100%; overflow-x: auto; background: var(--color-bg); color: var(--color-text); padding: 24px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.75; white-space: pre-wrap;">Ты — продуктовый дизайнер и фронтенд-инженер. Собери MVP веб-приложения «Центр» — платформа подготовки к экзамену с банком вопросов по темам. Дизайн-система Modernist (прикреплена): плоско, без закруглений, красный акцент, всё по левому краю, жирные линейки 2px.
+
+КОНТЕКСТ
+Казахстан, частный образовательный центр. Предмет — методика преподавания математики (педагогика), банк из ~240 вопросов на казахском языке. Интерфейс на казахском, служебные подписи можно на русском. У центра уже есть работающий прототип: логин по имени пользователя и паролю без почты, случайный тест из 20 вопросов, до 7 вариантов A–G, вопросы с несколькими верными ответами, частичный балл, перемешивание вариантов, история попыток, разбор ошибок и флешкарты с переворотом. Всё это сохраняем.
+
+ЧТО ИМЕННО МЕНЯЕМ
+В прототипе вопросы нарезаны механически: подряд по двадцать, группы называются «1–20», «21–40». Это надо заменить на ТЕМЫ. Тема — корневой объект продукта: у неё есть номер, название, счётчик вопросов. Ученик выбирает несколько тем или все и получает тест ровно по ним. Учитель видит класс карточками и тепловой картой ученик × тема.
+
+КТО ПОЛЬЗУЕТСЯ
+1. Ученик — выбирает темы, проходит тесты, повторяет карточками, видит свой процент по каждой теме.
+2. Учитель — ведёт банк вопросов по темам, видит карточки учеников: кто сдал и как сдал, где просел класс.
+3. Владелец центра — то же плюс приглашение сотрудников и порог «сдал».
+
+ОСЬ ПРОДУКТА
+Тема → банк вопросов → набор тем → тест → попытка → карточка результата → слабые темы.
+Главное правило: вопрос без темы сохранить нельзя. Тесты, карточки, статистика ученика и тепловая карта класса считаются через topic_id.
+
+ТЕМЫ (12 штук, нарезка существующего банка)
+01 Әдістеме ғылымы: пән, міндеттері, әдістемелік жүйе
+02 Дидактикалық қағидалар мен оқыту әдістері
+03 Таным әдістері: анализ, синтез, индукция, дедукция, аналогия, модельдеу
+04 Математикалық ұғымдар, анықтамалар, жіктеу
+05 Математикалық сөйлемдер: аксиома, теорема, постулат, пайым
+06 Теоремаларды дәлелдеу тәсілдері
+07 Есептер: жіктелуі, шешу кезеңдері, дидактикалық мақсаты
+08 Сабақ: түрлері, құрылымы, талдау
+09 Жоспарлау: ұзақ және қысқа мерзімді жоспар
+10 Бақылау, бағалау, өзіндік жұмыстар
+11 Мектеп курсының мазмұны: сан, функция, геометрия
+12 Сыныптан тыс жұмыстар, оқулықтар, интербелсенді оқыту
+
+ДОБАВЛЕНИЕ ВОПРОСОВ — три способа, все три в MVP
+1. По одному: форма «тема, текст, до 7 вариантов, отметка верных, вес». После сохранения форма остаётся открытой и пустой — вопросы вводят подряд.
+2. Вставка списком: большое поле, куда вставляют массив в формате прототипа (q, opts, correct). Тема указывается один раз на всю вставку. Парсер показывает «распознано 34, с ошибкой 2» и даёт править до записи.
+3. Перенос: в банке отметил вопросы галочками → «Перенести в тему». Первая нарезка будет неточной, чинить придётся пачками.
+
+СБОРКА ТЕСТА (главный сценарий ученика)
+Отметил темы карточками (есть кнопки «Все темы» и «Снять») → выбрал длину 10 / 20 / 40 / все → выбрал, как делить вопросы между темами (пропорционально размеру темы, равномерно, или «добить слабые» — больше оттуда, где процент ниже) → «Начать». Порядок вопросов и вариантов перемешан, у каждого вопроса подпись темы. Балл: 2 за полностью верный ответ, 1 за частично верный, 0 иначе. Ноль выбранных тем — кнопка неактивна, без модалки с упрёком.
+
+ЭКРАНЫ УЧЕНИКА (собери именно их, в этом порядке)
+1. Темы — сетка карточек: номер, название, сколько вопросов, свой процент, полоса. Чекбокс на карточке. Внизу липкая строка «5 тем · 143 вопроса доступно» и кнопки «Карточки» и «Тест по выбранным».
+2. Составить тест — длина, таймер, режим деления между темами.
+3. Тест — вопрос, варианты, точки-навигация по номерам, таймер, подпись темы.
+4. Результат — балл, процент, разница с прошлым разом, полоски по каждой теме, ниже разбор неверных с верными вариантами.
+5. Карточки — флешкарты выбранной темы: вопрос → переворот → верные варианты. Кнопки «Знаю» и «Повторить» пишутся в прогресс темы и влияют на режим «добить слабые».
+
+ЭКРАНЫ УЧИТЕЛЯ (собери именно их, в этом порядке)
+1. Класс — карточки учеников по последней попытке. Фильтры «не сдали», «не проходили», сортировка по проценту и дате.
+2. Темы класса — тепловая карта ученик × тема, проценты в клетках, снизу строка «средняя по теме». Прочерк (тему не проходили) и ноль выглядят по-разному.
+3. Ученик — лента попыток сверху вниз, линия динамики, слабые темы за всё время.
+4. Попытка — вопрос за вопросом: что выбрал, что верно, сколько баллов, из какой темы вопрос.
+5. Банк вопросов — темы слева, вопросы справа, три способа добавления, перенос между темами.
+
+КАРТОЧКА РЕЗУЛЬТАТА — единица интерфейса
+Пять уровней чтения: кто → сколько → лучше или хуже → на какой теме упал → чем подтверждено.
+Пример: теги «11 А» и «5 тем», справа «12 авг · 12 мин». Имя «Мұхамедова Айгерім». Огромное «34/40», рядом «85%» и «+12 п.п.». Полоса заполнения, под ней «СДАЛ · порог 70%» и «попытка 6». Блок «По темам»: три строки «название темы — процент — мини-полоса», слабая строка красная. Кнопки «Разбор» и «Ответы».
+Отдельный вид — не сдал: красная рамка и красный фон, «14/40», «35%», «−9 п.п.», «НЕ СДАЛ · порог 70%», блок «Что случилось» с флагами (взял 2 темы из 12 — узкий тест; 20 вопросов за 4 минуты — флаг too_fast; провал по теме 03). Кнопки «Открыть разбор» и «Назначить темы».
+
+ЧТО ХРАНИМ (примеры записей)
+topic: id, center_id, subject, no, code, title, questions_n, published, archived_at
+question: id, topic_id, kind (single | multi), text, options[], correct[] (0-based), points_max, difficulty, source, created_by, archived_at
+test_run: id, learner_id, topics_mode (picked | all), topic_ids[], item_count, split (proportional | even | weak_first), shuffle_options, time_limit_min, started_at
+attempt: id, run_id, group_id, learner_id, state (in_progress | finished | disputed), score_raw, score_max, score_pct, delta_pct, passed, pass_threshold, duration_sec, score_source (online | photo), answers[{ question_id, topic_id, given[], score }], topic_breakdown[{ topic_id, asked, score, max, pct }], flags[], finished_at
+learner_stats: learner_id, attempts_n, avg_pct, last_pct, delta_pct, passed_n, by_topic[{ topic_id, asked, pct, trend }]
+group_stats: group_id, learners_n, passed_n, avg_pct, median_pct, by_topic[{ topic_id, avg_pct, fail_n }], weak_questions[{ question_id, fail_pct }]
+flashcard_progress: learner_id, topic_id, known, repeat, streak_days, last_seen_at
+audit: actor_id, action, entity_id, before, after, at
+
+ЖЁСТКИЕ ПРАВИЛА
+— Вопрос без темы не сохраняется. Тема — обязательное поле, а не тег.
+— Порог «сдал» и максимум копируются в попытку и потом не меняются: подняли порог в сентябре — августовские карточки остались как были.
+— Тему нельзя удалить, пока в ней есть вопросы с историей ответов. Только архив.
+— Кривые данные принимаем и помечаем флагом, а не отвергаем. Флаг рисуется на самой карточке, а не в отдельном разделе «проблемы».
+— Прочерк и ноль в тепловой карте выглядят по-разному.
+— Ученик видит верные ответы только после завершения попытки, учитель — всегда.
+— Незакрытая попытка — нормальное состояние, к ней возвращаются.
+— В исходном банке индексы верных ответов 1-based: мигрируй к 0-based один раз и зафиксируй.
+
+НЕ ДЕЛАЙ
+ИИ-генерацию вопросов, подтемы и вложенные деревья тем, кабинет родителя, оплаты, расписание, прокторинг, мобильное приложение. Не делай ничего из школьной ИИ-экосистемы: ни КТП, ни генерации уроков — это отдельный продукт.
+
+С ЧЕГО НАЧАТЬ
+Сначала задай мне вопросы, если что-то неясно по темам или по правам учителя. Потом собери один интерактивный файл: кабинет ученика и кабинет учителя с переключателем роли, все десять экранов, выбор тем и прохождение теста работают на демо-данных. Имена казахстанские, вопросы — настоящие формулировки по методике преподавания математики, семь вариантов, часть вопросов с несколькими верными ответами.</pre>
+        </div>
+      </section>
+      </sc-if>
+
+    </main>
+  </div>
+
+  <footer style="border-top: 2px solid var(--color-divider);">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 32px 48px 48px; display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap;">
+      <span style="font-family: var(--font-heading); font-weight: 800; font-size: 15px;">План центра · v2 · темы</span>
+      <span style="font-size: 13px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">заменяет раздел 03 и промпт B в документе «Два приложения»</span>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;passThreshold&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:70,&quot;min&quot;:40,&quot;max&quot;:95,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Правила&quot;},&quot;showPhotoPath&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Документ&quot;},&quot;showData&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Документ&quot;},&quot;showPrompt&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Документ&quot;}}">
+class Component extends DCLogic {
+  state = { copied: false };
+  refPrompt = React.createRef();
+
+  copy() {
+    const el = this.refPrompt.current;
+    if (!el) return;
+    const text = el.innerText;
+    const done = () => {
+      this.setState({ copied: true });
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.setState({ copied: false }), 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, done);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done();
+    }
+  }
+
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  renderVals() {
+    return {
+      passThreshold: this.props.passThreshold ?? 70,
+      showPhotoPath: this.props.showPhotoPath ?? true,
+      showData: this.props.showData ?? true,
+      showPrompt: this.props.showPrompt ?? true,
+      refPrompt: this.refPrompt,
+      copyPrompt: () => this.copy(),
+      copyLabel: this.state.copied ? 'Скопировано' : 'Копировать'
+    };
+  }
+}
+</script>
+</body>
+</html>

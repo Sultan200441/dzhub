@@ -1,0 +1,23 @@
+name = "centr"
+compatibility_date = "2026-09-01"
+
+# Биндинги для Pages задаются по окружениям — верхнеуровневые wrangler отклоняет.
+# Бакет создаётся один раз: npx wrangler r2 bucket create centr-photos
+
+[env.production.vars]
+CENTER_ID = "c_main"
+
+[[env.production.r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "centr-photos"
+
+[env.preview.vars]
+CENTER_ID = "c_main"
+
+[[env.preview.r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "centr-photos"
+
+# Секреты не здесь — они задаются один раз командами:
+#   npx wrangler pages secret put DATABASE_URL
+#   npx wrangler pages secret put SESSION_SECRET
