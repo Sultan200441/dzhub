@@ -36,10 +36,10 @@
     <div style="padding: 64px 56px; display: grid; gap: 26px; align-content: center; border-right: 2px solid var(--color-divider);">
       <div style="display: flex; align-items: center; gap: 12px;">
         <span style="display: inline-block; width: 14px; height: 14px; background: var(--color-accent);"></span>
-        <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;">DZHUB · подготовка · математика</span>
+        <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;">DZHUB · домашние задания</span>
       </div>
-      <h1 style="margin: 0; font-size: 62px; line-height: 0.98; letter-spacing: -0.035em; max-width: 16ch;">Тесты по темам</h1>
-      <p style="margin: 0; max-width: 40ch; font-size: 17px; line-height: 1.5; text-wrap: pretty; color: color-mix(in srgb, var(--color-text) 72%, transparent);">Учитель назначает темы и попытки. Ученик сдаёт тест и прилагает фото решения.</p>
+      <h1 style="margin: 0; font-size: 62px; line-height: 0.98; letter-spacing: -0.035em; max-width: 16ch;">Домашние задания</h1>
+      <p style="margin: 0; max-width: 40ch; font-size: 17px; line-height: 1.5; text-wrap: pretty; color: color-mix(in srgb, var(--color-text) 72%, transparent);">Учитель задаёт ДЗ заранее. Ученик сдаёт фото или видео решения к сроку. Учитель проверяет и ставит оценку из 10.</p>
     </div>
     <div style="padding: 64px 48px; display: grid; gap: 26px; align-content: center; background: var(--color-surface);">
       <div style="display: grid; gap: 8px;">
@@ -74,7 +74,7 @@
     <header style="border-bottom: 2px solid var(--color-divider); display: flex; align-items: center; gap: 20px; padding: 16px 40px; flex-wrap: wrap;">
       <span style="display: inline-block; width: 12px; height: 12px; background: var(--color-accent);"></span>
       <span style="font-family: var(--font-heading); font-weight: 800; font-size: 18px; letter-spacing: -0.01em;">DZHUB</span>
-      <span style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in srgb, var(--color-text) 55%, transparent);">тесты · домашние задания</span>
+      <span style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in srgb, var(--color-text) 55%, transparent);">домашние задания</span>
       <div style="margin-left: auto; display: flex; align-items: center; gap: 14px;">
         <sc-if value="{{ cl.admin }}" hint-placeholder-val="{{ false }}">
           <button type="button" onClick="{{ cl.pull }}" title="Обновить из облака" style="cursor: pointer; font: inherit; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; padding: 6px 10px; white-space: nowrap; border: 1px solid {{ cl.chipBd }}; background: {{ cl.chipBg }}; color: {{ cl.chipFg }};">{{ cl.chipLabel }}</button>
@@ -104,611 +104,6 @@
 
     <main style="max-width: 1320px; width: 100%; margin: 0 auto; padding: 34px 40px 120px; display: grid; gap: 0; min-width: 0;">
 
-      <sc-if value="{{ scr.topics }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 22px;">
-          <div style="display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap;">
-            <div style="display: grid; gap: 6px;">
-              <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Кабинет ученика</div>
-              <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Темы</h1>
-            </div>
-            <span style="margin-left: auto; font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ tp.stats }}</span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
-            <sc-for list="{{ tp.list }}" as="t" hint-placeholder-count="6">
-              <button type="button" onClick="{{ t.on }}" style="cursor: pointer; text-align: left; font: inherit; color: inherit; padding: 18px; display: grid; gap: 12px; align-content: start; border: 2px solid {{ t.bd }}; background: {{ t.bg }}; opacity: {{ t.op }};">
-                <div style="display: flex; align-items: flex-start; gap: 12px;">
-                  <span style="font-family: var(--font-heading); font-weight: 800; font-size: 30px; line-height: 1; color: {{ t.noFg }};">{{ t.no }}</span>
-                  <span style="margin-left: auto; width: 20px; height: 20px; border: 2px solid {{ t.boxBd }}; background: {{ t.boxBg }}; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; line-height: 1;">{{ t.mark }}</span>
-                </div>
-                <div style="font-family: var(--font-heading); font-weight: 700; font-size: 15px; line-height: 1.3;">{{ t.title }}</div>
-                <span style="justify-self: start; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; padding: 4px 8px; white-space: nowrap; background: {{ t.stBg }}; color: {{ t.stFg }};">{{ t.stLabel }}</span>
-                <div style="display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; color: {{ t.metaFg }}; white-space: nowrap;">
-                  <span style="flex: none;">{{ t.count }}</span><span style="flex: none;">·</span><span style="flex: none;">{{ t.pctLabel }}</span>
-                </div>
-                <div style="height: 6px; background: var(--color-neutral-300);">
-                  <div style="height: 100%; width: {{ t.pctW }}%; background: {{ t.barBg }};"></div>
-                </div>
-              </button>
-            </sc-for>
-          </div>
-          <div style="position: sticky; bottom: 0; border: 2px solid var(--color-divider); background: var(--color-surface); padding: 14px 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <span style="font-size: 13.5px; font-family: ui-monospace, Menlo, monospace;">{{ tp.sumLabel }}</span>
-            <div style="display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap;">
-              <button class="btn btn-ghost" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ tp.all }}">Все темы</button>
-              <button class="btn btn-ghost" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ tp.none }}">Снять</button>
-              <button class="btn btn-secondary" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" disabled="{{ tp.noSel }}" onClick="{{ tp.cards }}">Карточки</button>
-              <button class="btn btn-primary" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" disabled="{{ tp.noSel }}" onClick="{{ tp.build }}">Тест по выбранным</button>
-            </div>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.build }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 26px; max-width: 900px;">
-          <div style="display: grid; gap: 6px;">
-            <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Шаг 2 из 2</div>
-            <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Составить тест</h1>
-            <p style="margin: 4px 0 0; font-size: 15px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 65%, transparent);">{{ bd.picked }}</p>
-          </div>
-          <div style="display: grid; gap: 0; border: 2px solid var(--color-divider);">
-            <div style="padding: 20px 22px; border-bottom: 2px solid var(--color-divider); display: grid; gap: 12px;">
-              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Сколько вопросов</div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <sc-for list="{{ bd.lenOpts }}" as="o" hint-placeholder-count="4">
-                  <button type="button" onClick="{{ o.on }}" style="cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 18px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }};">{{ o.label }}</button>
-                </sc-for>
-              </div>
-            </div>
-            <div style="padding: 20px 22px; border-bottom: 2px solid var(--color-divider); display: grid; gap: 12px;">
-              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Как делить между темами</div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <sc-for list="{{ bd.splitOpts }}" as="o" hint-placeholder-count="3">
-                  <button type="button" onClick="{{ o.on }}" style="cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 18px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }};">{{ o.label }}</button>
-                </sc-for>
-              </div>
-              <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: color-mix(in srgb, var(--color-text) 70%, transparent);">{{ bd.splitNote }}</p>
-            </div>
-            <div style="padding: 20px 22px; display: grid; gap: 12px;">
-              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Таймер</div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <sc-for list="{{ bd.timeOpts }}" as="o" hint-placeholder-count="2">
-                  <button type="button" onClick="{{ o.on }}" style="cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 18px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }};">{{ o.label }}</button>
-                </sc-for>
-              </div>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-            <button class="btn btn-secondary" type="button" onClick="{{ bd.back }}">Назад к темам</button>
-            <button class="btn btn-primary" type="button" onClick="{{ bd.start }}">Начать тест</button>
-            <span style="font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ bd.summary }}</span>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.test }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 20px; max-width: 940px;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--color-divider); padding-bottom: 14px;">
-            <span style="font-family: var(--font-heading); font-weight: 800; font-size: 22px; letter-spacing: -0.01em;">{{ ts.pos }}</span>
-            <span style="display: inline-flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; color: var(--color-accent-700); min-width: 0;"><span style="flex: none; width: 7px; height: 7px; background: var(--color-accent);"></span>{{ ts.topicTitle }}</span>
-            <span style="margin-left: auto; font-size: 13px; font-family: ui-monospace, Menlo, monospace;">{{ ts.answeredLabel }}</span>
-            <span style="font-family: ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 700; color: {{ ts.timerFg }};">{{ ts.timer }}</span>
-          </div>
-          <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-            <sc-for list="{{ ts.dots }}" as="d" hint-placeholder-count="20">
-              <button type="button" onClick="{{ d.on }}" style="cursor: pointer; font: inherit; font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; width: 28px; height: 28px; padding: 0; border: 2px solid {{ d.bd }}; background: {{ d.bg }}; color: {{ d.fg }};">{{ d.label }}</button>
-            </sc-for>
-          </div>
-          <div style="border: 2px solid var(--color-divider); background: var(--color-neutral-100); padding: 28px; display: grid; gap: 22px;">
-            <div style="font-family: var(--font-heading); font-weight: 700; font-size: 23px; line-height: 1.35; text-wrap: pretty;">{{ ts.text }}</div>
-            <sc-if value="{{ ts.hasQPhoto }}" hint-placeholder-val="{{ false }}">
-              <div role="img" aria-label="картинка к вопросу" style="width: 100%; max-width: 380px; aspect-ratio: 4 / 3; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ ts.qPhoto }}); background-size: contain; background-position: left center; background-repeat: no-repeat;"></div>
-            </sc-if>
-            <div style="display: grid; gap: 8px;">
-              <sc-for list="{{ ts.opts }}" as="o" hint-placeholder-count="5">
-                <button type="button" onClick="{{ o.on }}" style="cursor: pointer; text-align: left; font: inherit; font-size: 16px; line-height: 1.4; padding: 14px 16px; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }};">
-                  <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; opacity: 0.75;">{{ o.letter }}</span>
-                  <span>{{ o.text }}</span>
-                </button>
-              </sc-for>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 2px solid var(--color-divider); padding-top: 16px;">
-            <button class="btn btn-secondary" type="button" onClick="{{ ts.prev }}">← Назад</button>
-            <button class="btn btn-secondary" type="button" onClick="{{ ts.next }}">Дальше →</button>
-            <label class="btn btn-secondary" style="display: {{ ts.photoShow }}; cursor: pointer;">{{ ts.photoLabel }}<input type="file" accept="image/*" onChange="{{ ts.onPhoto }}" style="display: none;" /></label>
-            <sc-if value="{{ ts.hasMyPhoto }}" hint-placeholder-val="{{ false }}">
-              <div role="img" aria-label="фото решения" style="width: 52px; height: 38px; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ ts.myPhoto }}); background-size: cover; background-position: center;"></div>
-            </sc-if>
-            <button class="btn btn-primary" type="button" style="margin-left: auto;" onClick="{{ ts.finish }}">Завершить</button>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.result }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 26px; max-width: 1000px;">
-          <div style="border: 2px solid {{ rs.bd }}; background: {{ rs.bg }};">
-            <div style="padding: 16px 22px; border-bottom: 2px solid {{ rs.bd }}; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <span style="white-space: nowrap;" class="tag {{ rs.tagCls }}">{{ rs.statusLabel }}</span>
-              <span style="white-space: nowrap;" class="tag tag-outline">{{ rs.topicsN }}</span>
-              <span style="margin-left: auto; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ rs.when }}</span>
-            </div>
-            <div style="padding: 26px 22px; display: grid; gap: 20px;">
-              <div style="display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;">
-                <span style="font-family: var(--font-heading); font-weight: 800; font-size: 62px; line-height: 1; letter-spacing: -0.035em; color: {{ rs.fg }};">{{ rs.raw }}<span style="font-size: 30px; opacity: 0.5;">/{{ rs.max }}</span></span>
-                <span style="font-family: var(--font-heading); font-weight: 800; font-size: 30px; color: {{ rs.fg }};">{{ rs.pct }}%</span>
-                <span style="font-size: 15px; font-weight: 600;">{{ rs.delta }}</span>
-              </div>
-              <div style="display: grid; gap: 6px;">
-                <div style="height: 14px; border: 2px solid {{ rs.bd }};">
-                  <div style="height: 100%; width: {{ rs.pct }}%; background: {{ rs.barBg }};"></div>
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 65%, transparent);">
-                  <span>{{ rs.statusLine }}</span><span>{{ rs.durLabel }}</span>
-                </div>
-              </div>
-              <div style="display: grid; gap: 8px;">
-                <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">По темам</div>
-                <sc-for list="{{ rs.topics }}" as="b" hint-placeholder-count="4">
-                  <div style="display: grid; grid-template-columns: 1fr 92px 130px; gap: 12px; align-items: center; font-size: 13.5px; padding: 5px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);">
-                    <span>{{ b.title }}</span>
-                    <span style="font-family: ui-monospace, Menlo, monospace; text-align: right;">{{ b.score }}</span>
-                    <div style="height: 8px; background: var(--color-neutral-300);"><div style="height: 100%; width: {{ b.pctW }}%; background: {{ b.barBg }};"></div></div>
-                  </div>
-                </sc-for>
-              </div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button class="btn btn-primary" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ rs.again }}">Ещё тест</button>
-                <button class="btn btn-secondary" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ rs.toCards }}">Карточки по слабой теме</button>
-              </div>
-            </div>
-          </div>
-          <div style="border: 2px solid var(--color-divider); display: grid; min-width: 0;">
-            <div style="padding: 14px 20px; border-bottom: 2px solid var(--color-divider); background: var(--color-surface); display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-              <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Прув решения</span>
-              <span style="white-space: nowrap;" class="tag {{ rs.proofTag }}">{{ rs.proofLabel }}</span>
-              <span style="margin-left: auto; font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ rs.shots }}</span>
-            </div>
-            <div style="padding: 18px 20px; display: grid; gap: 14px;">
-              <p style="margin: 0; max-width: 74ch; font-size: 13.5px; line-height: 1.55;">{{ rs.proofNote }}</p>
-              <sc-if value="{{ rs.hasProofs }}" hint-placeholder-val="{{ false }}">
-                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                  <sc-for list="{{ rs.proofs }}" as="p" hint-placeholder-count="0">
-                    <div style="display: grid; gap: 6px; justify-items: start;">
-                      <div role="img" aria-label="прув" style="width: 100px; height: 132px; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ p.src }}); background-size: cover; background-position: center;"></div>
-                      <button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ p.drop }}">Убрать</button>
-                    </div>
-                  </sc-for>
-                </div>
-              </sc-if>
-              <label class="btn btn-primary" style="justify-self: start; cursor: pointer; justify-content: flex-start; text-align: left; white-space: nowrap;">Прикрепить фото решения<input type="file" accept="image/*" onChange="{{ rs.onProof }}" style="display: none;" /></label>
-            </div>
-          </div>
-          <div style="display: grid; gap: 14px;">
-            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">{{ rs.wrongLabel }}</div>
-            <sc-for list="{{ rs.wrong }}" as="w" hint-placeholder-count="3">
-              <div style="border: 2px solid var(--color-divider); padding: 18px 20px; display: grid; gap: 10px;">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                  <span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">{{ w.no }}</span>
-                  <span style="white-space: nowrap;" class="tag tag-neutral">{{ w.topicTitle }}</span>
-                </div>
-                <div style="font-family: var(--font-heading); font-weight: 700; font-size: 16px; line-height: 1.35;">{{ w.text }}</div>
-                <div style="display: grid; gap: 4px; font-size: 14px;">
-                  <div style="display: grid; grid-template-columns: 110px 1fr; gap: 12px;"><span style="color: var(--color-accent-700); font-weight: 600;">Твой ответ</span><span>{{ w.given }}</span></div>
-                  <div style="display: grid; grid-template-columns: 110px 1fr; gap: 12px;"><span style="font-weight: 600;">Верно</span><span style="font-weight: 700;">{{ w.correct }}</span></div>
-                </div>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.cards }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 22px; max-width: 900px;">
-          <div style="display: grid; gap: 6px;">
-            <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Повторение</div>
-            <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Карточки</h1>
-          </div>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <sc-for list="{{ cd.picker }}" as="p" hint-placeholder-count="6">
-              <button type="button" onClick="{{ p.on }}" style="cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 12px; border: 2px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }};">{{ p.label }}</button>
-            </sc-for>
-          </div>
-          <div style="border: 2px solid {{ cd.bd }}; background: {{ cd.bg }}; color: {{ cd.fg }};">
-            <div style="padding: 14px 20px; border-bottom: 2px solid {{ cd.bd }}; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-family: ui-monospace, Menlo, monospace;">
-              <span>{{ cd.head }}</span><span>{{ cd.pos }}</span>
-            </div>
-            <div style="padding: 40px 26px; min-height: 220px; display: grid; align-content: center; gap: 16px;">
-              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: {{ cd.kickerFg }};">{{ cd.kicker }}</div>
-              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 22px; line-height: 1.35; text-wrap: pretty;">{{ cd.text }}</div>
-              <div style="font-size: 13.5px; opacity: 0.75;">{{ cd.hint }}</div>
-            </div>
-            <div style="padding: 14px 20px; border-top: 2px solid {{ cd.bd }}; display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-secondary" type="button" onClick="{{ cd.repeat }}">Повторить</button>
-              <button class="btn btn-secondary" type="button" onClick="{{ cd.flip }}">Перевернуть</button>
-              <button class="btn btn-primary" type="button" style="margin-left: auto;" onClick="{{ cd.known }}">Знаю</button>
-            </div>
-          </div>
-          <div style="display: flex; gap: 20px; font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 65%, transparent);">
-            <span>{{ cd.knownN }}</span><span>{{ cd.repeatN }}</span>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.hist }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 20px; max-width: 1000px;">
-          <div style="display: grid; gap: 6px;">
-            <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">История</div>
-            <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Мои попытки</h1>
-          </div>
-          <table class="table" style="width: 100%;">
-            <thead><tr><th>Дата</th><th>Темы</th><th>Балл</th><th>Процент</th><th>Время</th><th>Статус</th><th></th></tr></thead>
-            <tbody>
-              <sc-for list="{{ hs.rows }}" as="r" hint-placeholder-count="3">
-                <tr>
-                  <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ r.date }}</td>
-                  <td style="font-size: 13px;">{{ r.topics }}</td>
-                  <td style="font-family: ui-monospace, Menlo, monospace;">{{ r.score }}</td>
-                  <td style="font-family: ui-monospace, Menlo, monospace; font-weight: 700;">{{ r.pct }}%</td>
-                  <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ r.dur }}</td>
-                  <td><span style="white-space: nowrap;" class="tag {{ r.tagCls }}">{{ r.status }}</span></td>
-                  <td><button class="btn btn-ghost" type="button" onClick="{{ r.open }}">Разбор</button></td>
-                </tr>
-              </sc-for>
-            </tbody>
-          </table>
-          <p style="margin: 0; font-size: 14px; color: color-mix(in srgb, var(--color-text) 65%, transparent);">{{ hs.empty }}</p>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.klass }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 20px;">
-          <div style="display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap;">
-            <div style="display: grid; gap: 6px;">
-              <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Кабинет учителя</div>
-              <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Класс</h1>
-            </div>
-            <span style="margin-left: auto; font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ kl.stats }}</span>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 2px solid var(--color-divider); padding-bottom: 14px;">
-            <sc-for list="{{ kl.filters }}" as="f" hint-placeholder-count="3">
-              <button type="button" onClick="{{ f.on }}" style="cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 14px; border: 2px solid {{ f.bd }}; background: {{ f.bg }}; color: {{ f.fg }};">{{ f.label }}</button>
-            </sc-for>
-            <div style="display: flex; gap: 8px; margin-left: auto;">
-              <sc-for list="{{ kl.sorts }}" as="s" hint-placeholder-count="2">
-                <button type="button" onClick="{{ s.on }}" style="cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 14px; border: 2px solid {{ s.bd }}; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.label }}</button>
-              </sc-for>
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 20px;">
-            <sc-for list="{{ kl.cards }}" as="c" hint-placeholder-count="4">
-              <div style="border: 2px solid {{ c.bd }}; background: {{ c.bg }};">
-                <div style="padding: 14px 20px; border-bottom: 2px solid {{ c.bd }}; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <span style="white-space: nowrap;" class="tag {{ c.tagCls }}">{{ c.status }}</span>
-                  <span style="white-space: nowrap;" class="tag tag-outline">{{ c.topicsN }}</span>
-                  <span style="margin-left: auto; font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ c.when }}</span>
-                </div>
-                <div style="padding: 20px; display: grid; gap: 16px;">
-                  <div style="display: grid; gap: 6px;">
-                    <div style="font-family: var(--font-heading); font-weight: 800; font-size: 19px; letter-spacing: -0.01em;">{{ c.name }}</div>
-                    <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;">
-                      <span style="font-family: var(--font-heading); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.03em; color: {{ c.fg }};">{{ c.raw }}<span style="font-size: 22px; opacity: 0.5;">/{{ c.max }}</span></span>
-                      <span style="font-family: var(--font-heading); font-weight: 800; font-size: 21px; color: {{ c.fg }};">{{ c.pct }}%</span>
-                      <span style="font-size: 14px; font-weight: 600;">{{ c.delta }}</span>
-                    </div>
-                  </div>
-                  <div style="display: grid; gap: 6px;">
-                    <div style="height: 14px; border: 2px solid {{ c.bd }};"><div style="height: 100%; width: {{ c.pct }}%; background: {{ c.barBg }};"></div></div>
-                    <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent);">
-                      <span>{{ c.statusLine }}</span><span>{{ c.attemptsN }}</span>
-                    </div>
-                  </div>
-                  <div style="display: grid; gap: 6px;">
-                    <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">По темам</div>
-                    <sc-for list="{{ c.topics }}" as="b" hint-placeholder-count="3">
-                      <div style="display: grid; grid-template-columns: 1fr 52px 96px; gap: 10px; align-items: center; font-size: 13px;">
-                        <span>{{ b.title }}</span>
-                        <span style="font-family: ui-monospace, Menlo, monospace; text-align: right;">{{ b.pct }}%</span>
-                        <div style="height: 8px; background: var(--color-neutral-300);"><div style="height: 100%; width: {{ b.pctW }}%; background: {{ b.barBg }};"></div></div>
-                      </div>
-                    </sc-for>
-                  </div>
-                  <sc-for list="{{ c.flags }}" as="f" hint-placeholder-count="0">
-                    <div style="display: grid; grid-template-columns: 8px 1fr; gap: 10px; align-items: start; font-size: 13px; line-height: 1.45;">
-                      <span style="width: 8px; height: 8px; background: var(--color-accent); margin-top: 6px;"></span>
-                      <span>{{ f.label }}</span>
-                    </div>
-                  </sc-for>
-                  <div style="font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; font-weight: 600; border-top: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); padding-top: 10px;">{{ c.hwLine }}</div>
-                  <div style="display: flex; gap: 8px;">
-                    <button class="btn btn-primary" type="button" onClick="{{ c.openAttempt }}">Разбор попытки</button>
-                    <button class="btn btn-secondary" type="button" onClick="{{ c.openStudent }}">Все попытки</button>
-                  </div>
-                </div>
-              </div>
-            </sc-for>
-            <sc-for list="{{ kl.never }}" as="c" hint-placeholder-count="1">
-              <div style="border: 2px dashed var(--color-divider); padding: 20px; display: grid; gap: 12px; align-content: start;">
-                <span style="white-space: nowrap;" class="tag tag-neutral">Не проходил</span>
-                <div style="font-family: var(--font-heading); font-weight: 800; font-size: 19px;">{{ c.name }}</div>
-                <div style="font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ c.group }} · ни одной попытки</div>
-                <div style="font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; font-weight: 600;">{{ c.hwLine }}</div>
-                <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: color-mix(in srgb, var(--color-text) 70%, transparent);">Пустая клетка и ноль — разные состояния. Здесь нечего разбирать: ученику надо назначить темы.</p>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.heat }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 28px; min-width: 0;">
-          <div style="display: grid; gap: 6px;">
-            <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Кабинет учителя</div>
-            <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Статистика класса</h1>
-            <p style="margin: 4px 0 0; max-width: 84ch; font-size: 14.5px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ ht.thrLabel }}</p>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); border-top: 2px solid var(--color-divider); border-left: 2px solid var(--color-divider); min-width: 0;">
-            <sc-for list="{{ ht.kpi }}" as="k" hint-placeholder-count="6">
-              <div style="padding: 18px 20px; border-right: 2px solid var(--color-divider); border-bottom: 2px solid var(--color-divider); display: grid; gap: 7px; align-content: start; min-width: 0;">
-                <div style="font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ k.label }}</div>
-                <div style="font-family: var(--font-heading); font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: -0.03em; color: {{ k.fg }};">{{ k.value }}</div>
-                <div style="font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ k.note }}</div>
-              </div>
-            </sc-for>
-          </div>
-
-          <div style="display: grid; gap: 12px; min-width: 0;">
-            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Рейтинг · кто сдал, кто нет</div>
-            <div style="overflow-x: auto; min-width: 0;">
-              <table class="table" style="width: 100%; min-width: 760px;">
-                <thead>
-                  <tr>
-                    <th style="width: 54px;">#</th>
-                    <th style="min-width: 190px;">Ученик</th>
-                    <th style="width: 92px;">Итог</th>
-                    <th style="width: 118px;">Задания</th>
-                    <th style="width: 96px;">Попыток</th>
-                    <th style="width: 158px;">Статус</th>
-                    <th style="width: 128px;"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <sc-for list="{{ ht.rank }}" as="r" hint-placeholder-count="4">
-                    <tr>
-                      <td style="font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent); font-size: 13px;">{{ r.pos }}</td>
-                      <td style="font-size: 13.5px;">{{ r.name }} <span style="font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ r.group }}</span></td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-weight: 700;">{{ r.total }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ r.doneLabel }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ r.attemptsN }}</td>
-                      <td><span style="white-space: nowrap;" class="tag {{ r.tagCls }}">{{ r.status }}</span></td>
-                      <td><button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ r.open }}">Карточка</button></td>
-                    </tr>
-                  </sc-for>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div style="display: grid; gap: 12px; min-width: 0;">
-            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Тепловая карта · лучший процент и истраченные попытки</div>
-            <div style="overflow-x: auto; min-width: 0;">
-              <table class="table" style="width: 100%; min-width: 860px;">
-                <thead>
-                  <tr>
-                    <th style="min-width: 190px;">Ученик</th>
-                    <sc-for list="{{ ht.cols }}" as="c" hint-placeholder-count="6">
-                      <th style="width: 88px;" title="{{ c.title }}">{{ c.no }}</th>
-                    </sc-for>
-                    <th style="width: 96px;">Итого</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <sc-for list="{{ ht.rows }}" as="r" hint-placeholder-count="5">
-                    <tr>
-                      <td style="font-size: 13.5px;">{{ r.name }}</td>
-                      <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6">
-                        <td style="background: {{ c.bg }}; color: {{ c.fg }};">
-                          <div style="display: grid; gap: 2px; font-family: ui-monospace, Menlo, monospace;">
-                            <span style="font-size: 13px; font-weight: {{ c.fw }};">{{ c.label }} {{ c.mark }}</span>
-                            <span style="font-size: 10.5px; opacity: 0.65;">{{ c.sub }}</span>
-                          </div>
-                        </td>
-                      </sc-for>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-weight: 700;">{{ r.total }}</td>
-                    </tr>
-                  </sc-for>
-                  <tr>
-                    <td style="font-weight: 700;">Средняя по теме</td>
-                    <sc-for list="{{ ht.avg }}" as="c" hint-placeholder-count="6">
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: {{ c.bg }}; color: {{ c.fg }}; font-weight: 700;">{{ c.label }}</td>
-                    </sc-for>
-                    <td style="font-family: ui-monospace, Menlo, monospace; font-weight: 700;">{{ ht.avgTotal }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div style="display: grid; gap: 12px; min-width: 0;">
-            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">По темам · где класс стоит</div>
-            <div style="overflow-x: auto; min-width: 0;">
-              <table class="table" style="width: 100%; min-width: 820px;">
-                <thead>
-                  <tr>
-                    <th style="width: 54px;">№</th>
-                    <th style="min-width: 260px;">Тема</th>
-                    <th style="width: 96px;">Средний</th>
-                    <th style="width: 86px;">Сдали</th>
-                    <th style="width: 96px;">Слабые</th>
-                    <th style="width: 130px;">Не проходили</th>
-                    <th style="width: 110px;">Назначено</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <sc-for list="{{ ht.tstats }}" as="t" hint-placeholder-count="6">
-                    <tr>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-weight: 700;">{{ t.no }}</td>
-                      <td style="font-size: 13.5px;">
-                        <div style="display: grid; gap: 7px; min-width: 0;">
-                          <span style="line-height: 1.35;">{{ t.title }}</span>
-                          <div style="height: 6px; background: var(--color-neutral-300);"><div style="height: 100%; width: {{ t.pctW }}%; background: {{ t.barBg }};"></div></div>
-                        </div>
-                      </td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-weight: 700;">{{ t.avgLabel }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ t.pass }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700; color: var(--color-accent-700);">{{ t.weak }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ t.none }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ t.asg }}</td>
-                    </tr>
-                  </sc-for>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; min-width: 0;">
-            <div style="border: 2px solid var(--color-accent); display: grid; align-content: start; min-width: 0;">
-              <div style="padding: 13px 18px; border-bottom: 2px solid var(--color-accent); background: var(--color-surface); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Нужна попытка</div>
-              <div style="padding: 16px 18px; display: grid; gap: 12px;">
-                <sc-for list="{{ ht.need }}" as="n" hint-placeholder-count="0">
-                  <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); padding-bottom: 10px;">
-                    <div style="display: grid; gap: 3px; min-width: 0;">
-                      <span style="font-size: 13.5px; font-weight: 700;">{{ n.name }}</span>
-                      <span style="font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ n.topic }} · {{ n.pct }}</span>
-                    </div>
-                    <button class="btn btn-secondary" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ n.give }}">+1 попытка</button>
-                  </div>
-                </sc-for>
-                <span style="font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ ht.needEmpty }}</span>
-              </div>
-            </div>
-            <div style="border: 2px solid var(--color-divider); display: grid; align-content: start; min-width: 0;">
-              <div style="padding: 13px 18px; border-bottom: 2px solid var(--color-divider); background: var(--color-surface); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Прувы на проверке</div>
-              <div style="padding: 16px 18px; display: grid; gap: 12px;">
-                <sc-for list="{{ ht.queue }}" as="q" hint-placeholder-count="0">
-                  <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); padding-bottom: 10px;">
-                    <div style="display: grid; gap: 3px; min-width: 0;">
-                      <span style="font-size: 13.5px; font-weight: 700;">{{ q.name }}</span>
-                      <span style="font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ q.meta }}</span>
-                    </div>
-                    <button class="btn btn-secondary" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ q.open }}">Смотреть</button>
-                  </div>
-                </sc-for>
-                <span style="font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ ht.queueEmpty }}</span>
-              </div>
-            </div>
-          </div>
-
-          <p style="margin: 0; max-width: 84ch; font-size: 14.5px; line-height: 1.55; font-weight: 600;">{{ ht.verdict }}</p>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.tasks }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 26px; min-width: 0;">
-          <div style="display: grid; gap: 6px;">
-            <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Кабинет учителя</div>
-            <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Задания</h1>
-            <p style="margin: 4px 0 0; max-width: 84ch; font-size: 14.5px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 62%, transparent);">Отметь темы, поставь число попыток и назначь — всему классу или отдельным ученикам. Без назначения тема ученику не откроется, а лишние попытки даёшь только ты.</p>
-          </div>
-
-          <div style="border: 2px solid var(--color-accent); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-width: 0;">
-            <div style="padding: 22px; border-right: 2px solid var(--color-accent); display: grid; gap: 14px; align-content: start; min-width: 0;">
-              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Шаг 1 · темы</span>
-                <div style="margin-left: auto; display: flex; gap: 8px;">
-                  <button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ tk.pickAll }}">Все</button>
-                  <button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ tk.pickNone }}">Снять</button>
-                </div>
-              </div>
-              <div style="display: grid; gap: 8px;">
-                <sc-for list="{{ tk.topics }}" as="t" hint-placeholder-count="6">
-                  <button type="button" onClick="{{ t.on }}" style="cursor: pointer; text-align: left; font: inherit; display: grid; grid-template-columns: 20px 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 2px solid {{ t.bd }}; background: {{ t.bg }}; color: {{ t.fg }};">
-                    <span style="width: 18px; height: 18px; border: 2px solid currentColor; display: grid; place-items: center; font-size: 11px; font-weight: 800; line-height: 1;">{{ t.mark }}</span>
-                    <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 14px;">{{ t.no }}</span>
-                    <span style="font-size: 13.5px; line-height: 1.35;">{{ t.title }}</span>
-                    <span style="font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; opacity: 0.7; white-space: nowrap;">{{ t.count }}</span>
-                  </button>
-                </sc-for>
-              </div>
-            </div>
-            <div style="padding: 22px; display: grid; gap: 20px; align-content: start; min-width: 0;">
-              <div style="display: grid; gap: 10px;">
-                <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Шаг 2 · кому</span>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <button type="button" onClick="{{ tk.setAll }}" style="cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 9px 16px; white-space: nowrap; border: 2px solid {{ tk.allPill.bd }}; background: {{ tk.allPill.bg }}; color: {{ tk.allPill.fg }};">{{ tk.allLabel }}</button>
-                  <button type="button" onClick="{{ tk.setInd }}" style="cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 9px 16px; white-space: nowrap; border: 2px solid {{ tk.indPill.bd }}; background: {{ tk.indPill.bg }}; color: {{ tk.indPill.fg }};">Отдельным ученикам</button>
-                </div>
-                <div style="display: {{ tk.indShow }}; gap: 8px;">
-                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <sc-for list="{{ tk.students }}" as="s" hint-placeholder-count="4">
-                      <button type="button" onClick="{{ s.on }}" style="cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 12px; white-space: nowrap; border: 2px solid {{ s.bd }}; background: {{ s.bg }}; color: {{ s.fg }};">{{ s.name }}</button>
-                    </sc-for>
-                  </div>
-                </div>
-              </div>
-              <div style="display: grid; gap: 10px;">
-                <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Шаг 3 · сколько попыток</span>
-                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                  <button class="btn btn-secondary" type="button" style="min-height: 40px; padding: 4px 16px; justify-content: center;" onClick="{{ tk.dec }}">−</button>
-                  <span style="font-family: var(--font-heading); font-weight: 800; font-size: 34px; line-height: 1; min-width: 42px; text-align: center;">{{ tk.n }}</span>
-                  <button class="btn btn-secondary" type="button" style="min-height: 40px; padding: 4px 16px; justify-content: center;" onClick="{{ tk.inc }}">+</button>
-                  <span style="font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">по умолчанию 2 попытки на тему</span>
-                </div>
-              </div>
-              <div style="border-top: 2px solid var(--color-divider); padding-top: 16px; display: grid; gap: 12px;">
-                <span style="font-size: 13px; font-family: ui-monospace, Menlo, monospace;">{{ tk.selLabel }}</span>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                  <button class="btn btn-primary" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ tk.apply }}">Назначить</button>
-                  <button class="btn btn-secondary" type="button" style="justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ tk.clear }}">Снять назначение</button>
-                </div>
-                <button type="button" onClick="{{ tk.toggleProof }}" style="justify-self: start; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 14px; white-space: nowrap; border: 2px solid {{ tk.proofPill.bd }}; background: {{ tk.proofPill.bg }}; color: {{ tk.proofPill.fg }};">{{ tk.proofLabel }}</button>
-              </div>
-            </div>
-          </div>
-
-          <div style="display: grid; gap: 12px; min-width: 0;">
-            <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Попытки · ученик × тема</div>
-            <div style="overflow-x: auto; min-width: 0;">
-              <table class="table" style="width: 100%; min-width: 800px;">
-                <thead>
-                  <tr>
-                    <th style="min-width: 190px;">Ученик</th>
-                    <sc-for list="{{ tk.matCols }}" as="c" hint-placeholder-count="6">
-                      <th style="width: 96px;" title="{{ c.title }}">{{ c.no }}</th>
-                    </sc-for>
-                  </tr>
-                  <tr>
-                    <th style="font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;">Всем · попыток</th>
-                    <sc-for list="{{ tk.matCols }}" as="c" hint-placeholder-count="6">
-                      <th>
-                        <div style="display: flex; align-items: center; gap: 5px;">
-                          <button type="button" onClick="{{ c.minus }}" style="cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; width: 22px; height: 22px; padding: 0; border: 1px solid var(--color-divider); background: var(--color-bg); color: var(--color-text);">−</button>
-                          <span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700; min-width: 14px; text-align: center;">{{ c.allVal }}</span>
-                          <button type="button" onClick="{{ c.plus }}" style="cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; width: 22px; height: 22px; padding: 0; border: 1px solid var(--color-divider); background: var(--color-bg); color: var(--color-text);">+</button>
-                        </div>
-                      </th>
-                    </sc-for>
-                  </tr>
-                </thead>
-                <tbody>
-                  <sc-for list="{{ tk.matRows }}" as="r" hint-placeholder-count="4">
-                    <tr>
-                      <td style="font-size: 13.5px;">{{ r.name }}</td>
-                      <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6">
-                        <td style="padding: 0;">
-                          <button type="button" onClick="{{ c.on }}" title="{{ c.title }}" style="cursor: pointer; width: 100%; border: 0; font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700; padding: 12px 10px; text-align: left; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }} {{ c.mark }}</button>
-                        </td>
-                      </sc-for>
-                    </tr>
-                  </sc-for>
-                </tbody>
-              </table>
-            </div>
-            <p style="margin: 0; max-width: 84ch; font-size: 13.5px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 62%, transparent);">Клик по клетке открывает ученику ещё одну попытку по этой теме. Чёрная клетка — тема сдана, красная — попытки кончились, прочерк — тема не назначена.</p>
-          </div>
-        </div>
-      </sc-if>
-
       <sc-if value="{{ scr.student }}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 22px; max-width: 1050px;">
           <button class="btn btn-ghost" type="button" style="justify-self: start; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ sv.back }}">{{ sv.backLabel }}</button>
@@ -717,232 +112,61 @@
               <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">{{ sv.group }}</div>
               <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">{{ sv.name }}</h1>
             </div>
-            <span style="margin-left: auto; font-size: 13px; font-family: ui-monospace, Menlo, monospace;">{{ sv.stats }}</span>
+            <span style="margin-left: auto; font-size: 13px; font-family: ui-monospace, Menlo, monospace;">{{ sv.hwStats }}</span>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start;">
-            <div style="display: grid; gap: 12px; min-width: 0;">
-              <div style="border: 2px solid var(--color-divider); display: grid; margin-bottom: 10px;">
-                <div style="padding: 12px 16px; border-bottom: 2px solid var(--color-divider); background: var(--color-surface); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                  <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Домашние задания</span>
-                  <span style="margin-left: auto; font-size: 12px; font-family: ui-monospace, Menlo, monospace;">{{ sv.hwStats }}</span>
-                </div>
-                <div style="padding: 8px 16px 12px; display: grid;">
-                  <sc-for list="{{ sv.hw }}" as="h" hint-placeholder-count="0">
-                    <button type="button" onClick="{{ h.open }}" style="cursor: pointer; text-align: left; font: inherit; color: inherit; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); background: transparent; padding: 8px 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center;">
-                      <span style="display: grid; place-items: center; height: 30px; font-weight: 800; font-size: 14px; background: {{ h.markBg }}; color: {{ h.markFg }}; border: 1px solid var(--color-divider);">{{ h.mark }}</span>
-                      <span style="display: grid; gap: 2px; min-width: 0;"><span style="font-size: 13.5px; font-weight: 600;">{{ h.title }}</span><span style="font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ h.meta }}</span></span>
-                    </button>
-                  </sc-for>
-                </div>
+            <div style="border: 2px solid var(--color-divider); display: grid; min-width: 0;">
+              <div style="padding: 12px 16px; border-bottom: 2px solid var(--color-divider); background: var(--color-surface); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Все домашние задания</div>
+              <div style="padding: 8px 16px 12px; display: grid;">
+                <sc-for list="{{ sv.hw }}" as="h" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ h.open }}" style="cursor: pointer; text-align: left; font: inherit; color: inherit; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); background: transparent; padding: 10px 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center;">
+                    <span style="display: grid; place-items: center; height: 34px; font-weight: 800; font-size: 15px; background: {{ h.markBg }}; color: {{ h.markFg }}; border: 1px solid var(--color-divider);">{{ h.mark }}</span>
+                    <span style="display: grid; gap: 2px; min-width: 0;"><span style="font-size: 14px; font-weight: 600;">{{ h.title }}</span><span style="font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ h.meta }}</span></span>
+                  </button>
+                </sc-for>
+                <span style="font-size: 13px; padding-top: 8px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ sv.empty }}</span>
               </div>
-              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Попытки тестов</div>
-              <sc-for list="{{ sv.attempts }}" as="a" hint-placeholder-count="3">
-                <div style="border: 2px solid {{ a.bd }}; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;">
-                  <div style="display: grid; gap: 6px; min-width: 0;">
-                    <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
-                      <span style="font-family: var(--font-heading); font-weight: 800; font-size: 24px;">{{ a.pct }}%</span>
-                      <span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ a.score }}</span>
-                      <span style="white-space: nowrap;" class="tag {{ a.tagCls }}">{{ a.status }}</span>
-                      <span style="font-size: 13px; font-weight: 600;">{{ a.delta }}</span>
-                    </div>
-                    <div style="font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ a.meta }}</div>
-                  </div>
-                  <button class="btn btn-secondary" type="button" onClick="{{ a.open }}">Разбор</button>
-                </div>
-              </sc-for>
             </div>
             <div style="display: grid; gap: 12px; border: 2px solid var(--color-divider); padding: 18px;">
-              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Темы за всё время</div>
-              <sc-for list="{{ sv.weak }}" as="b" hint-placeholder-count="6">
+              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">По темам · средняя за ДЗ</div>
+              <sc-for list="{{ sv.topics }}" as="b" hint-placeholder-count="4">
                 <div style="display: grid; gap: 5px;">
                   <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px;">
                     <span>{{ b.title }}</span>
-                    <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700;">{{ b.pct }}</span>
+                    <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; white-space: nowrap;">{{ b.avg }}</span>
                   </div>
-                  <div style="height: 8px; background: var(--color-neutral-300);"><div style="height: 100%; width: {{ b.pctW }}%; background: {{ b.barBg }};"></div></div>
+                  <div style="height: 8px; background: var(--color-neutral-300);"><div style="height: 100%; width: {{ b.w }}%; background: {{ b.bar }};"></div></div>
                 </div>
               </sc-for>
+              <span style="font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ sv.topicsEmpty }}</span>
             </div>
           </div>
         </div>
       </sc-if>
 
-      <sc-if value="{{ scr.attempt }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 22px; max-width: 1000px;">
-          <button class="btn btn-ghost" type="button" style="justify-self: start;" onClick="{{ av.back }}">← Назад</button>
-          <div style="border: 2px solid {{ av.bd }}; background: {{ av.bg }}; padding: 20px 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="display: grid; gap: 4px;">
-              <span style="font-family: var(--font-heading); font-weight: 800; font-size: 22px;">{{ av.name }}</span>
-              <span style="font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ av.meta }}</span>
-            </div>
-            <div style="margin-left: auto; display: flex; align-items: baseline; gap: 14px;">
-              <span style="font-family: var(--font-heading); font-weight: 800; font-size: 34px; color: {{ av.fg }};">{{ av.score }}</span>
-              <span style="font-family: var(--font-heading); font-weight: 800; font-size: 22px; color: {{ av.fg }};">{{ av.pct }}%</span>
-              <span style="white-space: nowrap;" class="tag {{ av.tagCls }}">{{ av.status }}</span>
-            </div>
-          </div>
-          <div style="border: 2px solid var(--color-accent); display: grid; min-width: 0;">
-            <div style="padding: 14px 20px; border-bottom: 2px solid var(--color-accent); background: var(--color-surface); display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-              <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Прув решения</span>
-              <span style="white-space: nowrap;" class="tag {{ av.proofTag }}">{{ av.proofLabel }}</span>
-              <div style="margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap;">
-                <button class="btn btn-primary" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ av.accept }}">Зачесть</button>
-                <button class="btn btn-secondary" type="button" style="font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ av.reject }}">Отклонить и дать попытку</button>
-              </div>
-            </div>
-            <div style="padding: 18px 20px; display: grid; gap: 16px;">
-              <p style="margin: 0; max-width: 78ch; font-size: 13.5px; line-height: 1.55;">{{ av.proofNote }}</p>
-              <sc-if value="{{ av.hasProofs }}" hint-placeholder-val="{{ false }}">
-                <div style="display: grid; gap: 8px;">
-                  <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Фото работы</div>
-                  <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                    <sc-for list="{{ av.proofs }}" as="p" hint-placeholder-count="0">
-                      <div role="img" aria-label="прув" style="width: 114px; height: 150px; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ p.src }}); background-size: cover; background-position: center;"></div>
-                    </sc-for>
-                  </div>
-                </div>
-              </sc-if>
-              <sc-if value="{{ av.hasShots }}" hint-placeholder-val="{{ false }}">
-                <div style="display: grid; gap: 8px;">
-                  <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Фото к отдельным вопросам</div>
-                  <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                    <sc-for list="{{ av.shots }}" as="p" hint-placeholder-count="0">
-                      <div role="img" aria-label="фото к вопросу теста" style="width: 84px; height: 110px; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ p.src }}); background-size: cover; background-position: center;"></div>
-                    </sc-for>
-                  </div>
-                </div>
-              </sc-if>
-            </div>
-          </div>
-          <div style="display: grid; gap: 14px;">
-            <sc-for list="{{ av.items }}" as="i" hint-placeholder-count="6">
-              <div style="border: 2px solid var(--color-divider); display: grid; gap: 0;">
-                <div style="padding: 12px 18px; border-bottom: 1px solid var(--color-divider); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                  <span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">{{ i.no }}</span>
-                  <span style="white-space: nowrap;" class="tag tag-neutral">{{ i.topicTitle }}</span>
-                  <span style="margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; color: {{ i.scoreFg }};">{{ i.scoreLabel }}</span>
-                </div>
-                <div style="padding: 16px 18px; display: grid; gap: 12px;">
-                  <div style="font-family: var(--font-heading); font-weight: 700; font-size: 16px; line-height: 1.35;">{{ i.text }}</div>
-                  <div style="display: grid; gap: 4px;">
-                    <sc-for list="{{ i.opts }}" as="o" hint-placeholder-count="5">
-                      <div style="display: grid; grid-template-columns: 26px 1fr 92px; gap: 10px; align-items: baseline; font-size: 14px; padding: 6px 8px; background: {{ o.bg }}; color: {{ o.fg }};">
-                        <span style="font-family: ui-monospace, Menlo, monospace; opacity: 0.7;">{{ o.letter }}</span>
-                        <span>{{ o.text }}</span>
-                        <span style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700;">{{ o.mark }}</span>
-                      </div>
-                    </sc-for>
-                  </div>
-                  <sc-if value="{{ i.hasPhoto }}" hint-placeholder-val="{{ false }}">
-                    <div role="img" aria-label="фото решения" style="width: 100%; max-width: 260px; aspect-ratio: 4 / 3; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ i.photo }}); background-size: contain; background-position: left center; background-repeat: no-repeat;"></div>
-                  </sc-if>
-                </div>
-              </div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ scr.bank }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; gap: 20px; min-width: 0;">
+      <sc-if value="{{ scr.themes }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; gap: 22px; max-width: 920px;">
           <div style="display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap;">
             <div style="display: grid; gap: 6px;">
               <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Кабинет учителя</div>
-              <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Банк вопросов</h1>
+              <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Темы</h1>
             </div>
-            <span style="margin-left: auto; font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ bk.stats }}</span>
+            <span style="margin-left: auto; font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ tp.stats }}</span>
           </div>
-          <div style="display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; min-width: 0;">
-            <div style="display: grid; gap: 12px; position: sticky; top: 16px;">
-              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Темы</div>
-              <div style="display: grid; gap: 0; border-top: 2px solid var(--color-divider);">
-                <sc-for list="{{ bk.topics }}" as="t" hint-placeholder-count="6">
-                  <button type="button" onClick="{{ t.on }}" style="cursor: pointer; text-align: left; font: inherit; font-size: 13.5px; padding: 12px 12px; border: 0; border-bottom: 1px solid var(--color-divider); border-left: 4px solid {{ t.mark }}; background: {{ t.bg }}; color: {{ t.fg }}; display: grid; grid-template-columns: 26px 1fr 34px; gap: 10px; align-items: baseline;">
-                    <span style="font-family: ui-monospace, Menlo, monospace; opacity: 0.7;">{{ t.no }}</span>
-                    <span style="line-height: 1.3;">{{ t.title }}</span>
-                    <span style="font-family: ui-monospace, Menlo, monospace; text-align: right; opacity: 0.75;">{{ t.count }}</span>
-                  </button>
-                </sc-for>
+          <p style="margin: 0; max-width: 80ch; font-size: 14.5px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 62%, transparent);">К теме привязывается ДЗ — по темам пульт считает средние оценки ученика. Тему, к которой уже есть ДЗ, удалить нельзя.</p>
+          <div style="border-top: 2px solid var(--color-divider); display: grid;">
+            <sc-for list="{{ tp.rows }}" as="t" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--color-divider);">
+                <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--color-accent-700);">{{ t.no }}</span>
+                <span style="font-size: 14.5px; line-height: 1.35;">{{ t.title }}</span>
+                <span style="font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent); white-space: nowrap;">{{ t.count }}</span>
+                <button class="btn btn-ghost" type="button" style="display: {{ t.delShow }}; font-size: 12.5px; min-height: 28px; padding: 2px 8px;" onClick="{{ t.del }}">Удалить</button>
               </div>
-              <div style="display: grid; gap: 8px; border: 2px solid var(--color-divider); padding: 14px;">
-                <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Новая тема</div>
-                <input class="input" type="text" value="{{ bk.newTopic }}" onChange="{{ bk.onNewTopic }}" placeholder="Название темы" />
-                <button class="btn btn-secondary" type="button" style="justify-content: flex-start;" onClick="{{ bk.addTopic }}">Добавить тему</button>
-              </div>
-            </div>
-
-            <div style="display: grid; gap: 22px; min-width: 0;">
-              <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; border-bottom: 2px solid var(--color-divider); padding-bottom: 12px;">
-                <h2 style="margin: 0; font-size: 20px; letter-spacing: -0.01em;">{{ bk.curTitle }}</h2>
-                <span style="font-size: 13px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ bk.curCount }}</span>
-              </div>
-
-              <div style="border: 2px solid var(--color-divider); background: var(--color-surface);">
-                <div style="padding: 14px 18px; border-bottom: 2px solid var(--color-divider); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                  <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Способ 1 · по одному</span>
-                  <span style="margin-left: auto; font-size: 12px; color: color-mix(in srgb, var(--color-text) 60%, transparent);">5 вариантов, один верный — отметь кружком</span>
-                </div>
-                <div style="padding: 18px; display: grid; gap: 14px;">
-                  <div class="field"><label>Текст вопроса</label><textarea class="input" style="min-height: 64px;" value="{{ bk.form.text }}" onChange="{{ bk.form.onText }}" placeholder="Мысалы: Дәлелдеусіз қабылданатын сөйлем:"></textarea></div>
-                  <div style="display: grid; gap: 8px;">
-                    <sc-for list="{{ bk.form.opts }}" as="o" hint-placeholder-count="5">
-                      <div style="display: grid; grid-template-columns: 34px 30px 1fr; gap: 10px; align-items: center;">
-                        <button type="button" onClick="{{ o.setCorrect }}" title="Отметить верным" style="cursor: pointer; width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 2px solid {{ o.dotBd }}; background: {{ o.dotBg }};"></button>
-                        <span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; opacity: 0.7;">{{ o.letter }}</span>
-                        <input class="input" type="text" value="{{ o.value }}" onChange="{{ o.on }}" placeholder="{{ o.ph }}" />
-                      </div>
-                    </sc-for>
-                  </div>
-                  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <label class="btn btn-secondary" style="cursor: pointer;">{{ bk.form.photoLabel }}<input type="file" accept="image/*" onChange="{{ bk.form.onPhoto }}" style="display: none;" /></label>
-                    <sc-if value="{{ bk.form.hasPhoto }}" hint-placeholder-val="{{ false }}">
-                      <div role="img" aria-label="фото к вопросу" style="width: 54px; height: 40px; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ bk.form.photo }}); background-size: cover; background-position: center;"></div>
-                    </sc-if>
-                    <span style="font-size: 13px; color: var(--color-accent-700); font-weight: 600;">{{ bk.form.err }}</span>
-                    <button class="btn btn-primary" type="button" style="margin-left: auto;" onClick="{{ bk.form.save }}">Сохранить и ввести следующий</button>
-                  </div>
-                </div>
-              </div>
-
-              <div style="border: 2px solid var(--color-divider);">
-                <div style="padding: 14px 18px; border-bottom: 2px solid var(--color-divider); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                  <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Способ 2 · вставка списком</span>
-                  <span style="margin-left: auto; font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">текст | A | B | C | D | E | номер верного</span>
-                </div>
-                <div style="padding: 18px; display: grid; gap: 12px;">
-                  <textarea class="input" style="min-height: 110px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px;" value="{{ bk.paste }}" onChange="{{ bk.onPaste }}" placeholder="Теореманың құрылымы: | шарт және қорытынды | тек дәлелдеу | шарт, қорытынды және дәлелдеу | анықтама және мысал | аксиома және салдар | 3"></textarea>
-                  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                    <button class="btn btn-secondary" type="button" onClick="{{ bk.parse }}">Проверить вставку</button>
-                    <button class="btn btn-primary" type="button" onClick="{{ bk.commit }}">Записать в тему</button>
-                    <span style="font-size: 13px; font-weight: 600;">{{ bk.pasteMsg }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div style="display: grid; gap: 10px;">
-                <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Вопросы темы</div>
-                <sc-for list="{{ bk.questions }}" as="q" hint-placeholder-count="6">
-                  <div style="border: 2px solid var(--color-divider); padding: 14px 16px; display: grid; gap: 10px;">
-                    <div style="display: flex; align-items: baseline; gap: 12px;">
-                      <span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: color-mix(in srgb, var(--color-text) 55%, transparent);">{{ q.no }}</span>
-                      <span style="font-family: var(--font-heading); font-weight: 700; font-size: 15.5px; line-height: 1.35;">{{ q.text }}</span>
-                      <button class="btn btn-ghost" type="button" style="margin-left: auto;" onClick="{{ q.del }}">Удалить</button>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px;">
-                      <sc-for list="{{ q.opts }}" as="o" hint-placeholder-count="5">
-                        <div style="display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 13.5px; padding: 4px 6px; background: {{ o.bg }}; color: {{ o.fg }}; font-weight: {{ o.fw }};">
-                          <span style="font-family: ui-monospace, Menlo, monospace; opacity: 0.7;">{{ o.letter }}</span>
-                          <span>{{ o.text }}</span>
-                        </div>
-                      </sc-for>
-                    </div>
-                    <sc-if value="{{ q.hasPhoto }}" hint-placeholder-val="{{ false }}">
-                      <div role="img" aria-label="фото к вопросу" style="width: 100%; max-width: 200px; aspect-ratio: 4 / 3; border: 2px solid var(--color-divider); background-color: var(--color-neutral-200); background-image: url({{ q.photo }}); background-size: contain; background-position: left center; background-repeat: no-repeat;"></div>
-                    </sc-if>
-                  </div>
-                </sc-for>
-              </div>
-            </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; border: 2px solid var(--color-divider); padding: 16px;">
+            <div class="field" style="flex: 1; min-width: 260px;"><label>Новая тема</label><input class="input" type="text" value="{{ tp.newTopic }}" onChange="{{ tp.onNewTopic }}" placeholder="Название темы" /></div>
+            <button class="btn btn-primary" type="button" style="white-space: nowrap;" onClick="{{ tp.addTopic }}">Добавить тему</button>
           </div>
         </div>
       </sc-if>
@@ -1003,8 +227,8 @@
                     <th style="width: 120px;">Логин</th>
                     <th style="width: 100px;">Пароль</th>
                     <th style="width: 90px;">Класс</th>
-                    <th style="width: 100px;">Попыток</th>
-                    <th style="width: 100px;">Сдано</th>
+                    <th style="width: 110px;">ДЗ сдано</th>
+                    <th style="width: 110px;">Ср. оценка</th>
                     <th style="min-width: 200px;">Перевести</th>
                     <th style="width: 190px;"></th>
                   </tr>
@@ -1016,8 +240,8 @@
                       <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ u.login }}</td>
                       <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ u.pass }}</td>
                       <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ u.group }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ u.attempts }}</td>
-                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700;">{{ u.progress }}</td>
+                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ u.hwDone }}</td>
+                      <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700;">{{ u.hwAvg }}</td>
                       <td>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                           <sc-for list="{{ u.moves }}" as="m" hint-placeholder-count="1">
@@ -1046,7 +270,7 @@
           <div style="display: grid; gap: 6px;">
             <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Кабинет администратора</div>
             <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Системы</h1>
-            <p style="margin: 6px 0 0; max-width: 74ch; font-size: 16px; line-height: 1.6; text-wrap: pretty;">Рабочая сборка: строки в <b>Neon</b> (управляемый Postgres), фото в <b>Cloudflare R2</b>, сайт и API — на <b>Cloudflare Pages</b>. Пароли хешируются на сервере, строка подключения к базе в браузер не попадает, балл считает сервер. Схема и инструкция лежат рядом: <a href="deploy/schema.sql" download="schema.sql">schema.sql</a>, <a href="deploy/README.md" download="README.md">README.md</a>.</p>
+            <p style="margin: 6px 0 0; max-width: 74ch; font-size: 16px; line-height: 1.6; text-wrap: pretty;">Рабочая сборка: строки в <b>Neon</b> (управляемый Postgres), фото в <b>Cloudflare R2</b>, сайт и API — на <b>Cloudflare Pages</b>. Пароли хешируются на сервере, строка подключения к базе в браузер не попадает, сроки сдачи проверяет сервер. Схема и инструкция лежат рядом: <a href="deploy/schema.sql" download="schema.sql">schema.sql</a>, <a href="deploy/README.md" download="README.md">README.md</a>.</p>
           </div>
 
           <div style="border: 2px solid var(--color-accent); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-width: 0;">
@@ -1061,7 +285,7 @@
                 <li>Скопировать строку подключения (Connection string, pooled).</li>
                 <li>В папке <code style="font-family: ui-monospace, Menlo, monospace;">deploy/</code> выполнить команды справа — они создадут бакет для фото, положат секреты и выложат сайт на <code style="font-family: ui-monospace, Menlo, monospace;">*.pages.dev</code>.</li>
                 <li>Открыть выданный адрес → ниже «Проверить связь» → создать владельца центра и войти им.</li>
-                <li>Войти учителем → «Выгрузить всё в базу»: темы, вопросы, классы и лимиты уезжают в Postgres.</li>
+                <li>Войти учителем → «Выгрузить всё в базу»: темы, классы, ученики и ДЗ уезжают в Postgres.</li>
                 <li>Ученику — та же ссылка и его логин: никаких ключей вводить не надо.</li>
               </ol>
               <div style="display: grid; gap: 12px; max-width: 460px;">
@@ -1115,17 +339,17 @@ npx wrangler pages deploy public
             <div style="padding: 20px; display: grid; gap: 8px; align-content: start; border-right: 2px solid var(--color-divider);">
               <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Строки</div>
               <div style="font-family: var(--font-heading); font-weight: 800; font-size: 16px;">Postgres · Neon</div>
-              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">Центры, классы, пользователи, темы, вопросы, попытки, ответы, прувы, карточки, журнал. Тепловая карта и проценты по темам — вьюхи <code style="font-family: ui-monospace, Menlo, monospace;">v_group_topic</code> и <code style="font-family: ui-monospace, Menlo, monospace;">v_student_topic</code>.</p>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">Центры, классы, пользователи, темы, ДЗ, задачи, личные сроки, сдачи и файлы сдач, журнал. Статус «ДЗ × ученик» и 0 за несдачу — вьюха <code style="font-family: ui-monospace, Menlo, monospace;">v_hw_status</code>, сводка по ученику — <code style="font-family: ui-monospace, Menlo, monospace;">v_student_hw</code>.</p>
             </div>
             <div style="padding: 20px; display: grid; gap: 8px; align-content: start; border-right: 2px solid var(--color-divider);">
               <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Фото</div>
               <div style="font-family: var(--font-heading); font-weight: 800; font-size: 16px;">Cloudflare R2</div>
-              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;"><code style="font-family: ui-monospace, Menlo, monospace;">questions/</code> — картинка к вопросу, <code style="font-family: ui-monospace, Menlo, monospace;">answers/</code> и <code style="font-family: ui-monospace, Menlo, monospace;">proofs/</code> — фото решений. В базе только путь, имя файла — случайные 24 символа. Клиент жмёт до 760px и jpeg q72, сервер отбивает всё тяжелее 700 КБ.</p>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;"><code style="font-family: ui-monospace, Menlo, monospace;">hw/</code> — фото и видео сдач. В базе только путь, имя файла — случайные 24 символа. Фото клиент жмёт до 760px и jpeg q72 (сервер отбивает тяжелее 700 КБ), видео — до 60 секунд и 25 МБ.</p>
             </div>
             <div style="padding: 20px; display: grid; gap: 8px; align-content: start;">
               <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Доступ</div>
               <div style="font-family: var(--font-heading); font-weight: 800; font-size: 16px;">Пароли и роли</div>
-              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">Логин без почты. Пароль хранится как PBKDF2-SHA256, 150 000 итераций; сессия — подписанный токен на 30 дней. Балл пересчитывает сервер по своим верным ответам — присланному с клиента проценту он не верит.</p>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">Логин без почты. Пароль хранится как PBKDF2-SHA256, 150 000 итераций; сессия — подписанный токен на 30 дней. Ученик не видит ДЗ до публикации и ответы до срока — это фильтрует сервер, а не браузер.</p>
             </div>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; min-width: 0;">
@@ -1137,13 +361,6 @@ npx wrangler pages deploy public
               <pre ref="{{ dt.ref }}" style="margin: 0; min-width: 0; max-width: 100%; overflow-x: auto; background: var(--color-neutral-900); color: var(--color-neutral-200); padding: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.7;">{{ dt.sql }}</pre>
             </div>
             <div style="display: grid; gap: 18px;">
-              <div style="border: 2px solid var(--color-divider); padding: 18px; display: grid; gap: 12px;">
-                <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Порог «сдал»</div>
-                <div style="display: flex; align-items: center; gap: 12px;">
-                  <input class="input" type="number" min="40" max="95" step="5" style="max-width: 110px;" value="{{ dt.threshold }}" onChange="{{ dt.onThreshold }}" />
-                  <span style="font-size: 13.5px; line-height: 1.45; color: color-mix(in srgb, var(--color-text) 70%, transparent);">копируется в попытку и там не меняется</span>
-                </div>
-              </div>
               <div style="border: 2px solid var(--color-divider); padding: 18px; display: grid; gap: 10px;">
                 <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">Сейчас в базе прототипа</div>
                 <div style="display: grid; gap: 6px; font-size: 13.5px; font-family: ui-monospace, Menlo, monospace;">
@@ -1579,13 +796,11 @@ npx wrangler pages deploy public
                       </div>
                     </div>
                     <div style="display: grid; gap: 8px;">
-                      <span style="font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">По темам · ДЗ и тест</span>
+                      <span style="font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">По темам · средняя за ДЗ</span>
                       <sc-for list="{{ hb.p.topics }}" as="b" hint-placeholder-count="0">
                         <div style="display: grid; gap: 4px;">
                           <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px;"><span>{{ b.title }}</span><span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; white-space: nowrap;">{{ b.avg }}</span></div>
                           <div style="height: 6px; background: var(--color-neutral-300);"><div style="height: 100%; width: {{ b.w }}%; background: {{ b.bar }};"></div></div>
-                          <span style="font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ b.test }}</span>
-                          <span style="display: {{ b.gapShow }}; font-size: 11.5px; font-weight: 700; color: var(--color-accent-700);">{{ b.gap }}</span>
                         </div>
                       </sc-for>
                       <span style="font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 60%, transparent);">{{ hb.p.topicsEmpty }}</span>
@@ -1599,7 +814,7 @@ npx wrangler pages deploy public
                         </button>
                       </sc-for>
                     </div>
-                    <button class="btn btn-secondary" type="button" style="justify-self: start; font-size: 12.5px;" onClick="{{ hb.p.tests }}">Тесты ученика →</button>
+                    <button class="btn btn-secondary" type="button" style="justify-self: start; font-size: 12.5px;" onClick="{{ hb.p.card }}">Карточка ученика →</button>
                   </div>
                 </div>
               </sc-if>
@@ -1702,7 +917,7 @@ npx wrangler pages deploy public
 </div>
 
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;passThreshold&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:70,&quot;min&quot;:40,&quot;max&quot;:95,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Правила&quot;},&quot;allowAnswerPhoto&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Правила&quot;},&quot;defaultLength&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;10&quot;,&quot;20&quot;,&quot;all&quot;],&quot;default&quot;:&quot;20&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Тест&quot;},&quot;shuffleOptions&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Тест&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{}">
 class Component extends DCLogic {
   KEY = 'centr.mvp.v4';
   state = this.boot();
@@ -1717,12 +932,7 @@ class Component extends DCLogic {
     return {
       db, me: null, screen: 'login',
       lg: { u: '', p: '', err: '' },
-      sel: [], build: { len: 20, split: 'proportional', timed: false },
-      run: null, resultId: null, cards: null,
-      filter: 'all', sort: 'pct',
-      viewStudent: null, viewAttempt: null, backTo: 'klass',
-      bankTopic: null, form: this.emptyForm(), paste: '', pasteMsg: '', newTopic: '',
-      tk: { topics: [], students: [], all: true, n: 2 },
+      viewStudent: null, backTo: 'pupils', newTopic: '',
       nf: { name: '', login: '', pass: '', role: 'teacher', groupId: null },
       grp: null, newGroup: '',
       hwf: this.emptyHwForm(), hb: { period: 'month', status: 'all', hwId: null, sid: null },
@@ -1746,32 +956,13 @@ class Component extends DCLogic {
       const g = byId || db.groups.filter(g2 => g2.title === u.group)[0] || db.groups[0];
       u.groupId = g.id; u.group = g.title;
     });
+    // данные тестов (вопросы, попытки, лимиты) приложение не показывает, но хранит как есть,
+    // чтобы синк с базой их не затёр
+    if (!db.questions) db.questions = [];
+    if (!db.attempts) db.attempts = [];
+    if (!db.flash) db.flash = {};
+    if (!db.settings) db.settings = {};
     if (!db.tasks) db.tasks = { all: {}, byStudent: {} };
-    if (!db.tasks.all) db.tasks.all = {};
-    if (!db.tasks.byStudent) db.tasks.byStudent = {};
-    if (!Object.keys(db.tasks.all).length) db.topics.forEach(t => { db.tasks.all[t.id] = 2; });
-    if (!db.settings.maxAttempts) db.settings.maxAttempts = 2;
-    if (db.settings.proofRequired === undefined) db.settings.proofRequired = false;
-    db.attempts.forEach(a => { if (!a.proofs) a.proofs = []; if (!a.proofState) a.proofState = 'none'; });
-    // разовая чистка: ранняя сборка раздувала личные лимиты под сеяную историю
-    if (!db.settings.fixLimits) { db.tasks.byStudent = {}; db.settings.fixLimits = true; }
-    // попытки из базы приходят без разбивки по темам и флагов — достраиваем, иначе аналитика падает
-    const qm = this.qmap(db);
-    db.attempts.forEach(a => {
-      if (!a.flags) a.flags = [];
-      if (!a.topicIds) a.topicIds = [];
-      if (!a.items) a.items = [];
-      if (a.durationSec === undefined || a.durationSec === null) a.durationSec = a.dur || 0;
-      if (!a.breakdown) {
-        const by = {};
-        a.items.forEach(it => {
-          const q = qm[it.qid]; if (!q) return;
-          const b = by[q.topicId] || (by[q.topicId] = { topicId: q.topicId, asked: 0, score: 0 });
-          b.asked++; if (it.given === q.correct) b.score++;
-        });
-        a.breakdown = Object.keys(by).map(k => ({ ...by[k], max: by[k].asked, pct: Math.round((by[k].score * 100) / by[k].asked) }));
-      }
-    });
     // v5: домашние задания
     if (!db.hwTasks) db.hwTasks = [];
     if (!db.hwOverrides) db.hwOverrides = {};
@@ -1780,8 +971,6 @@ class Component extends DCLogic {
     db.ver = 5;
     return db;
   }
-
-  emptyForm() { return { text: '', opts: ['', '', '', '', ''], correct: 0, photo: null, err: '' }; }
 
   save(db, fromCloud) {
     try { localStorage.setItem(this.KEY, JSON.stringify(db)); }
@@ -1793,7 +982,6 @@ class Component extends DCLogic {
   // Клиент говорит только со своим /api: строка подключения к базе и пароли
   // остаются на сервере. Банк пишет персонал, ученик — свои попытки и карточки.
 
-  PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   CKEY = 'centr.api.v1';
   _attJson = {};
   _hwSubJson = {};
@@ -1887,15 +1075,8 @@ class Component extends DCLogic {
       if (s.users && s.users.length) db.users = s.users.map(u => ({ ...u, pass: oldPass[u.id] || '' }));
       if (s.settings && Object.keys(s.settings).length) db.settings = { ...db.settings, ...s.settings };
       if (s.tasks && (s.tasks.all || s.tasks.byStudent)) db.tasks = { all: s.tasks.all || {}, byStudent: s.tasks.byStudent || {} };
-      if (Array.isArray(s.attempts)) {
-        const seen = {}, merged = [];
-        const local = (db.attempts || []).filter(a => a && (a.demo || this._attJson[a.id] === undefined));
-        s.attempts.concat(local).forEach(a => { if (a && a.id && !seen[a.id]) { seen[a.id] = 1; merged.push(a); } });
-        merged.sort((a, b) => (a.finishedAt || 0) - (b.finishedAt || 0));
-        db.attempts = merged;
-        s.attempts.forEach(a => { this._attJson[a.id] = JSON.stringify(a); });
-      }
-      if (s.flash) db.flash = { ...(db.flash || {}), ...s.flash };
+      if (Array.isArray(s.attempts)) db.attempts = s.attempts;
+      if (s.flash) db.flash = s.flash;
       if (typeof s.now === 'number') this._skew = s.now - Date.now();
       if (Array.isArray(s.homeworks)) {
         // в рабочем центре демо-ДЗ не нужны: всё берём из базы
@@ -1913,7 +1094,7 @@ class Component extends DCLogic {
         if (fresh) patch.me = fresh;
       }
       this.setState(patch);
-      if (!silent) this.toast('Из базы: тем ' + db.topics.length + ', вопросов ' + db.questions.length + ', попыток ' + db.attempts.filter(a => !a.demo).length);
+      if (!silent) this.toast('Из базы: тем ' + db.topics.length + ', ДЗ ' + this.hwList(db).length + ', сдач ' + (db.hwSubmissions || []).filter(x => !x.archived).length);
     } catch (e) {
       this.cloudSet({ status: 'err', msg: String(e.message || e) });
       if (!silent) this.toast('База не ответила: ' + String(e.message || e).slice(0, 90));
@@ -1954,25 +1135,8 @@ class Component extends DCLogic {
           this._hwJson = cj; subs.forEach(x => { this._hwSubJson[x.id] = JSON.stringify(x); });
         }
       }
-      const changed = (db.attempts || []).filter(a => {
-        if (!a || a.demo) return false;
-        if (!staff && a.studentId !== me.id) return false;
-        return JSON.stringify(a) !== this._attJson[a.id];
-      });
-      if (changed.length) {
-        await this.apiReq('/attempts', { method: 'POST', body: JSON.stringify({ attempts: changed }) });
-        changed.forEach(a => { this._attJson[a.id] = JSON.stringify(a); });
-      }
-      if (me && !staff) {
-        const mine = {}; Object.keys(db.flash || {}).forEach(k => { if (k.indexOf(me.id + ':') === 0) mine[k] = db.flash[k]; });
-        const fj = JSON.stringify(mine);
-        if (fj !== '{}' && fj !== this._flashJson) {
-          await this.apiReq('/flash', { method: 'PUT', body: JSON.stringify({ flash: mine }) });
-          this._flashJson = fj;
-        }
-      }
       this.cloudSet({ status: 'ok', msg: '', at: Date.now() });
-      if (force) this.toast(staff ? 'Банк, ученики и настройки записаны в базу' : 'Ваши попытки записаны в базу');
+      if (force) this.toast(staff ? 'Темы, ученики и ДЗ записаны в базу' : 'Нечего записывать — сдача ДЗ уходит в базу сразу');
     } catch (e) {
       this.cloudSet({ status: 'err', msg: String(e.message || e) });
       if (force) this.toast('Не записалось: ' + String(e.message || e).slice(0, 90));
@@ -2005,12 +1169,6 @@ class Component extends DCLogic {
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
 
-  shuffle(arr, rnd) {
-    const r = rnd || Math.random, a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
-    return a;
-  }
-
   // ─────────────────────────────────────────── демо-данные
 
   seed() {
@@ -2022,54 +1180,8 @@ class Component extends DCLogic {
       [5, 'Математикалық сөйлемдер: аксиома, теорема, пайым'],
       [7, 'Есептер: жіктелуі, шешу кезеңдері']
     ];
-    const QS = [
-      [1, 'Математиканы оқыту әдістемесінің зерттеу нысаны:', ['математиканы оқыту процесі', 'математиканың аксиомалық құрылымы', 'оқушының жас физиологиясы', 'мектеп әкімшілігінің құжаттары', 'информатика курсының мазмұны'], 0],
-      [1, 'Әдістемелік жүйенің құрамына кірмейді:', ['оқыту мақсаты', 'оқыту мазмұны', 'оқыту әдістері', 'оқыту құралдары', 'мектеп бюджетін жоспарлау'], 4],
-      [1, '«Не үшін оқытамыз?» сұрағына әдістемелік жүйенің қай компоненті жауап береді?', ['оқыту мақсаты', 'оқыту мазмұны', 'оқыту әдістері', 'оқыту формалары', 'оқыту құралдары'], 0],
-      [1, '«Немен оқытамыз?» сұрағы қай компонентке қатысты?', ['оқыту мазмұны', 'оқыту әдістері', 'оқыту құралдары', 'оқыту формалары', 'оқыту мақсаты'], 2],
-      [1, 'Жалпы әдістеме қарастыратын мәселе:', ['математиканы оқытудың жалпы заңдылықтары', '«Функция» тарауын оқыту реті', 'геометриялық салу есептерінің әдістемесі', 'көбейту кестесін меңгерту жолдары', 'тригонометрияны оқыту ерекшелігі'], 0],
-      [1, 'Математиканы оқыту әдістемесі ең тығыз байланысты ғылымдар:', ['педагогика мен психология', 'химия мен биология', 'экономика мен құқық', 'тарих пен география', 'әдебиет пен өнер'], 0],
-
-      [2, 'Оқу материалын оқушының жас мүмкіндігіне сай беру талабы — қай қағида?', ['ғылымилық', 'қолжетімділік', 'көрнекілік', 'жүйелілік', 'беріктік'], 1],
-      [2, 'Ғылымилық қағидасы талап етеді:', ['мектептегі білім ғылым фактілеріне қайшы келмеуін', 'материалды жеңілдетіп беруді', 'тек көрнекі құралмен оқытуды', 'бағаны жоғары қоюды', 'сабақ санын арттыруды'], 0],
-      [2, 'Көрнекілікті оқытудың «алтын ережесі» деп атаған ғалым:', ['Я.А. Коменский', 'Ж.Ж. Руссо', 'К.Д. Ушинский', 'Л.С. Выготский', 'Дж. Дьюи'], 0],
-      [2, 'Оқыту әдістерінің білім дереккөзі бойынша жіктелуі:', ['сөздік, көрнекілік, практикалық', 'индукция, дедукция, аналогия', 'ауызша, жазбаша, тест', 'жеке, топтық, ұжымдық', 'кіріспе, негізгі, қорытынды'], 0],
-      [2, 'Оқушы жаңа білімді өзі ашуға бағытталған әдіс:', ['түсіндіру', 'әңгімелеу', 'проблемалық-ізденіс', 'жаттығу', 'лекция'], 2],
-      [2, 'Жүйелілік және бірізділік қағидасы бұзылады, егер:', ['теңдеу шешу теңдіктің қасиеттері өтілмей енгізілсе', 'есеп саны көп болса', 'сабақта көрнекілік көп болса', 'оқушы тақтаға шықпаса', 'бағалау ауызша болса'], 0],
-
-      [3, 'Бүтінді бөліктерге ажыратып зерттеу әдісі:', ['анализ', 'синтез', 'индукция', 'дедукция', 'аналогия'], 0],
-      [3, 'Жеке жағдайлардан жалпы тұжырымға көшу:', ['дедукция', 'индукция', 'анализ', 'синтез', 'модельдеу'], 1],
-      [3, 'Жалпы ережеден жеке жағдайға көшу:', ['дедукция', 'индукция', 'аналогия', 'анализ', 'абстракциялау'], 0],
-      [3, 'Екі объектінің ұқсас белгілері бойынша болжам жасау:', ['аналогия', 'синтез', 'дедукция', 'жалпылау', 'нақтылау'], 0],
-      [3, 'Объектінің орнына оның моделін зерттеу:', ['модельдеу', 'аналогия', 'индукция', 'анализ', 'жіктеу'], 0],
-      [3, 'Толық емес индукция арқылы алынған тұжырым:', ['әрқашан шын болады', 'болжам болып қалады және дәлелдеуді талап етеді', 'аксиома болып саналады', 'әрқашан жалған', 'анықтамаға айналады'], 1],
-
-      [4, 'Ұғымның мазмұны деп аталады:', ['ұғымның мәнді белгілерінің жиынтығы', 'ұғымға енетін объектілер жиыны', 'атауының шығу тегі', 'символдық белгіленуі', 'оқулықтағы беті'], 0],
-      [4, 'Ұғымның көлемі деп аталады:', ['мәнді белгілерінің жиынтығы', 'ұғымға енетін барлық объектілер жиыны', 'анықтамасының ұзындығы', 'мысалдар саны', 'оқыту сағаты'], 1],
-      [4, 'Ұғымның мазмұны кеңейгенде оның көлемі:', ['кеңейеді', 'тарылады', 'өзгермейді', 'нөлге айналады', 'екі есе артады'], 1],
-      [4, '«Тектік ұғым + түрлік белгі» схемасы бойынша берілген анықтама:', ['генетикалық', 'классикалық (тек-түрлік)', 'рекурсивті', 'сипаттама арқылы', 'аксиомалық'], 1],
-      [4, 'Жіктеу дұрыс орындалған деп саналады, егер:', ['бөліктер саны тақ болса', 'бөліктер қиылысып жатса', 'бөліктер қиылыспаса және бірігуі ұғым көлемін толық берсе', 'кем дегенде бес бөлік болса', 'бөліктер әліпби бойынша реттелсе'], 2],
-      [4, '«Квадрат — барлық қабырғасы тең тіктөртбұрыш» анықтамасындағы тектік ұғым:', ['квадрат', 'тіктөртбұрыш', 'параллелограмм', 'көпбұрыш', 'ромб'], 1],
-
-      [5, 'Дәлелдеусіз қабылданатын сөйлем:', ['теорема', 'аксиома', 'лемма', 'салдар', 'болжам'], 1],
-      [5, 'Дәлелдеуді талап ететін сөйлем:', ['аксиома', 'анықтама', 'теорема', 'постулат', 'символ'], 2],
-      [5, 'Теореманың құрылымы:', ['шарт және қорытынды', 'тек дәлелдеу', 'шарт, қорытынды және дәлелдеу', 'анықтама және мысал', 'аксиома және салдар'], 2],
-      [5, '«Егер A болса, онда B» теоремасына кері теорема:', ['Егер B болса, онда A', 'Егер A болмаса, онда B болмайды', 'Егер B болмаса, онда A болмайды', 'A мен B тең', 'A және B бір мезгілде орындалады'], 0],
-      [5, '«Егер B болмаса, онда A болмайды» сөйлемі бастапқы теоремаға:', ['қарама-қарсы, шындығы бөлек тексеріледі', 'эквивалентті: біреуі шын болса, екіншісі де шын', 'әрқашан жалған', 'аксиома болады', 'қатысы жоқ'], 1],
-      [5, 'Пайым (пікір) деп аталады:', ['шын не жалған екенін анықтауға болатын сөйлем', 'сұраулы сөйлем', 'кез келген формула', 'анықталмаған өрнек', 'тек аксиома'], 0],
-
-      [7, 'Д. Пойа бойынша есеп шешудің кезеңдері саны:', ['2', '3', '4', '5', '6'], 2],
-      [7, 'Есеп шешудің бірінші кезеңі:', ['жоспар құру', 'есеп шартын түсіну және талдау', 'жоспарды жүзеге асыру', 'шешімге кері қарау', 'жауапты дәптерге жазу'], 1],
-      [7, '«Ұқсас есепті еске түсір» нұсқауы қай кезеңге жатады?', ['жоспар құру', 'шартты түсіну', 'жауапты жазу', 'бағалау', 'сабақты қайталау'], 0],
-      [7, '«Артқа қарай талдау» (кері жүру) тәсілі қолданылады:', ['шартты оқығанда', 'жоспар құру кезеңінде', 'жауапты жазғанда', 'бағалау кезінде', 'сабақ жоспарлауда'], 1],
-      [7, 'Дидактикалық мақсаты бойынша есеп түріне жатпайды:', ['ұғымды меңгертуге арналған есеп', 'дағды қалыптастыратын есеп', 'шығармашылық есеп', 'бақылау есебі', 'оқулық беттерінің санын есептеу'], 4],
-      [7, 'Шешімге кері қарау кезеңінің мазмұны:', ['нәтижені тексеру және басқа шешу жолын іздеу', 'жаңа есеп құрастыру', 'жауапты өшіру', 'мұғалімнен көшіру', 'есепті тастап кету'], 0]
-    ];
-
     const pad = n => String(n).padStart(2, '0');
     const topics = T.map(([no, title]) => ({ id: 'top_' + pad(no), no, code: 'MM-' + pad(no), title, published: true }));
-    const byNo = {}; topics.forEach(t => { byNo[t.no] = t.id; });
-    const questions = QS.map((r, i) => ({ id: 'qst_' + (1100 + i), topicId: byNo[r[0]], text: r[1], options: r[2], correct: r[3], photo: null, source: 'seed' }));
 
     const users = [
       { id: 'usr_t1', role: 'teacher', login: 'ustaz', pass: '1234', name: 'Асқарова Гүлназ', group: 'учитель' },
@@ -2080,187 +1192,17 @@ class Component extends DCLogic {
       { id: 'usr_s5', role: 'student', login: 'nurzhan', pass: '1234', name: 'Оспанов Нұржан', group: '11 Б' }
     ];
 
-    const db = { v: 3, topics, questions, users, attempts: [], flash: {}, settings: { passThreshold: 70, touched: false } };
-
-    const plan = [
-      { s: 'usr_s1', acc: { 1: 0.9, 2: 0.85, 3: 0.42, 4: 0.8, 5: 1, 7: 0.67 }, runs: [[26, [1, 2, 3], 10, 520], [12, [1, 2, 3, 4, 5, 7], 20, 960], [3, [1, 2, 3, 4, 5, 7], 20, 742]] },
-      { s: 'usr_s2', acc: { 1: 0.78, 2: 0.7, 3: 0.5, 4: 0.72, 5: 0.83, 7: 0.72 }, runs: [[18, [1, 2, 3, 4], 10, 600], [4, [1, 2, 3, 4, 5, 7], 20, 1020]] },
-      { s: 'usr_s3', acc: { 3: 0.12, 7: 0.44 }, runs: [[9, [3, 7], 10, 330], [2, [3, 7], 20, 214]] },
-      { s: 'usr_s4', acc: { 1: 0.88, 2: 0.8, 3: 0.46, 4: 0.75, 5: 0.91, 7: 0.8 }, runs: [[20, [1, 2], 10, 480], [11, [3, 4, 5], 10, 520], [1, [1, 2, 3, 4, 5, 7], 20, 880]] }
-    ];
-    const rnd = this.rng(20260831);
-    const jobs = [];
-    plan.forEach(p => p.runs.forEach(([ago, tn, n, dur]) => jobs.push({ s: p.s, acc: p.acc, ago, tn, n, dur })));
-    jobs.sort((a, b) => b.ago - a.ago);
-    const DAY = 86400000;
-    jobs.forEach(j => {
-      const tids = j.tn.map(no => byNo[no]);
-      const pool = this.shuffle(questions.filter(q => tids.indexOf(q.topicId) >= 0), rnd).slice(0, j.n);
-      const items = pool.map(q => {
-        const acc = j.acc[topics.filter(t => t.id === q.topicId)[0].no] || 0.6;
-        const ok = rnd() < acc;
-        let given = q.correct;
-        if (!ok) { const wrong = [0, 1, 2, 3, 4].filter(i => i !== q.correct); given = wrong[Math.floor(rnd() * wrong.length)]; }
-        return { qid: q.id, given, photo: null };
-      });
-      const startedAt = Date.now() - j.ago * DAY - j.dur * 1000;
-      db.attempts.push(this.makeAttempt(db, j.s, tids, items, startedAt, j.dur, 'online'));
-    });
-    db.attempts.sort((a, b) => a.finishedAt - b.finishedAt);
-    db.attempts.forEach(a => { a.demo = true; });   // демо-история в облако не уезжает
-    return db;
+    return { v: 5, topics, questions: [], users, attempts: [], flash: {}, settings: {} };
   }
 
   // ─────────────────────────────────────────── подсчёт
 
-  qmap(db) { const m = {}; db.questions.forEach(q => { m[q.id] = q; }); return m; }
   tmap(db) { const m = {}; db.topics.forEach(t => { m[t.id] = t; }); return m; }
-  threshold() { const s = this.state.db.settings; return s.touched ? s.passThreshold : (this.props.passThreshold ?? 70); }
-
-  makeAttempt(db, studentId, topicIds, items, startedAt, durationSec, source) {
-    const qm = this.qmap(db), by = {};
-    let raw = 0;
-    items.forEach(it => {
-      const q = qm[it.qid]; if (!q) return;
-      const ok = it.given === q.correct;
-      if (ok) raw++;
-      const b = by[q.topicId] || (by[q.topicId] = { topicId: q.topicId, asked: 0, score: 0 });
-      b.asked++; if (ok) b.score++;
-    });
-    const max = items.length;
-    const pct = max ? Math.round((raw * 100) / max) : 0;
-    const th = (db.settings.touched ? db.settings.passThreshold : (this.props.passThreshold ?? 70));
-    const prev = db.attempts.filter(a => a.studentId === studentId).sort((a, b) => a.finishedAt - b.finishedAt).pop();
-    const flags = [];
-    if (durationSec < max * 8) flags.push('too_fast');
-    if (topicIds.length <= 2 && db.topics.length >= 5) flags.push('narrow_scope');
-    return {
-      id: 'att_' + Math.random().toString(36).slice(2, 8),
-      studentId, topicIds: topicIds.slice(),
-      items: items.map(it => ({ qid: it.qid, given: it.given, photo: it.photo || null })),
-      raw, max, pct, passed: pct >= th, threshold: th,
-      delta: prev ? pct - prev.pct : null,
-      startedAt, finishedAt: startedAt + durationSec * 1000, durationSec,
-      source: source || 'online',
-      breakdown: Object.keys(by).map(k => { const b = by[k]; return { topicId: b.topicId, asked: b.asked, score: b.score, max: b.asked, pct: Math.round((b.score * 100) / b.asked) }; }),
-      flags
-    };
-  }
-
-  studentAttempts(db, sid) { return db.attempts.filter(a => a.studentId === sid).sort((a, b) => b.finishedAt - a.finishedAt); }
-
-  topicPct(db, sid) {
-    const m = {};
-    db.attempts.filter(a => a.studentId === sid).forEach(a => a.breakdown.forEach(b => {
-      const x = m[b.topicId] || (m[b.topicId] = { asked: 0, score: 0 });
-      x.asked += b.asked; x.score += b.score;
-    }));
-    const out = {};
-    Object.keys(m).forEach(k => { out[k] = Math.round((m[k].score * 100) / m[k].asked); });
-    return out;
-  }
-
-  fmtTime(sec) { const m = Math.floor(sec / 60), s = Math.round(sec % 60); return m + ':' + String(s).padStart(2, '0'); }
-  fmtDate(ms) { const d = new Date(ms); return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
   barFor(pct) { return pct < 50 ? 'var(--color-accent)' : (pct < 70 ? 'var(--color-accent-600)' : 'var(--color-neutral-800)'); }
-
-  // ─────────────────────────────────────────── назначения и попытки
-
-  allowed(db, sid, tid) {
-    const bs = (db.tasks.byStudent || {})[sid] || {};
-    if (bs[tid] !== undefined) return bs[tid];
-    if ((db.tasks.all || {})[tid] !== undefined) return db.tasks.all[tid];
-    return 0;
-  }
-  used(db, sid, tid) { return db.attempts.filter(a => a.studentId === sid && !a.demo && a.topicIds.indexOf(tid) >= 0).length; }
-  bestPct(db, sid, tid) {
-    let best;
-    db.attempts.filter(a => a.studentId === sid).forEach(a => a.breakdown.forEach(b => {
-      if (b.topicId === tid && (best === undefined || b.pct > best)) best = b.pct;
-    }));
-    return best;
-  }
-  topicDone(db, sid, tid) { const b = this.bestPct(db, sid, tid); return b !== undefined && b >= this.threshold(); }
-  canTake(db, sid, tid) { const al = this.allowed(db, sid, tid); return al > 0 && this.used(db, sid, tid) < al; }
-
-  assignApply(remove) {
-    const t = this.state.tk, gid = this.state.grp;
-    if (!t.topics.length) { this.toast('Отметь темы — без них нечего назначать'); return; }
-    const perClass = t.all && !!gid;
-    const targets = t.all ? (perClass ? this.classStudents().map(u => u.id) : []) : t.students;
-    if (!t.all && !t.students.length) { this.toast('Выбери учеников или переключи на всесь класс'); return; }
-    if (perClass && !targets.length) { this.toast('В этом классе пока нет учеников'); return; }
-    this.patch(db => {
-      if (t.all && !gid) t.topics.forEach(tid => { if (remove) delete db.tasks.all[tid]; else db.tasks.all[tid] = t.n; });
-      else targets.forEach(sid => {
-        const m = db.tasks.byStudent[sid] || (db.tasks.byStudent[sid] = {});
-        t.topics.forEach(tid => { if (remove) delete m[tid]; else m[tid] = t.n; });
-      });
-    });
-    const who = t.all ? (gid ? this.gTitle(this.state.db, gid) : 'всем классам') : ('ученикам: ' + t.students.length);
-    this.toast(remove
-      ? ('Назначение снято · тем: ' + t.topics.length + ' · ' + who)
-      : ('Назначено тем: ' + t.topics.length + ' · попыток ' + t.n + ' · ' + who));
-  }
-
-  grant(sid, tid, d) {
-    this.patch(db => {
-      const m = db.tasks.byStudent[sid] || (db.tasks.byStudent[sid] = {});
-      const cur = this.allowed(db, sid, tid);
-      m[tid] = Math.max(0, Math.min(9, cur + d));
-    });
-  }
-
-  grantAll(tid, d) {
-    this.patch(db => {
-      const cur = db.tasks.all[tid] !== undefined ? db.tasks.all[tid] : 0;
-      const v = Math.max(0, Math.min(9, cur + d));
-      if (v === 0) delete db.tasks.all[tid]; else db.tasks.all[tid] = v;
-    });
-  }
-
-  // ─────────────────────────────────────────── прувы
-
-  addProof(attId, file) {
-    this.downscale(file).then(url => {
-      if (!url) return;
-      this.patch(db => {
-        const a = db.attempts.filter(x => x.id === attId)[0]; if (!a) return;
-        a.proofs = (a.proofs || []).concat([url]).slice(0, 6);
-        a.proofState = 'pending';
-      });
-      this.toast('Прув приложен — учитель увидит его в разборе');
-    });
-  }
-  dropProof(attId, i) {
-    this.patch(db => {
-      const a = db.attempts.filter(x => x.id === attId)[0];
-      if (a && a.proofs) { a.proofs.splice(i, 1); if (!a.proofs.length) a.proofState = 'none'; }
-    });
-  }
-  judgeProof(attId, ok) {
-    let msg = '';
-    this.patch(db => {
-      const a = db.attempts.filter(x => x.id === attId)[0]; if (!a) return;
-      a.proofState = ok ? 'ok' : 'no';
-      if (ok) msg = 'Прув зачтён';
-      else {
-        const m = db.tasks.byStudent[a.studentId] || (db.tasks.byStudent[a.studentId] = {});
-        a.topicIds.forEach(tid => { m[tid] = Math.min(9, this.allowed(db, a.studentId, tid) + 1); });
-        msg = 'Прув отклонён · по темам попытки добавлено +1';
-      }
-    });
-    this.toast(msg);
-  }
 
   // ─────────────────────────────────────────── классы и люди
 
   gTitle(db, gid) { const g = (db.groups || []).filter(x => x.id === gid)[0]; return g ? g.title : '—'; }
-  classStudents() {
-    const db = this.state.db, gid = this.state.grp;
-    return db.users.filter(u => u.role === 'student' && (!gid || u.groupId === gid));
-  }
-
   addGroup() {
     const t = String(this.state.newGroup || '').trim();
     if (t.length < 2) { this.toast('Название класса слишком короткое'); return; }
@@ -2302,20 +1244,12 @@ class Component extends DCLogic {
   // ─────────────────────────────────────────── жизненный цикл
 
   componentDidMount() {
-    this._iv = setInterval(() => { if (this.state.run && this.state.run.deadline) this.setState({ tick: Date.now() }); }, 1000);
     this.probeServer().then(live => { if (live && this.cloudOn()) this.cloudPull(true); });
-    this._poll = setInterval(() => { if (this.cloudOn() && !this.state.run) this.cloudPull(true); }, 15000);
+    this._poll = setInterval(() => { if (this.cloudOn()) this.cloudPull(true); }, 15000);
     // сроки ДЗ считаются при отрисовке — раз в 30 с перерисовываем, чтобы статусы и отсчёты не залипали
-    this._hwIv = setInterval(() => { if (this.state.me && !this.state.run) this.setState({ tick: Date.now() }); }, 30000);
-    this._key = e => {
-      if (this.state.screen !== 'test' || !this.state.run) return;
-      if (e.key >= '1' && e.key <= '5') { this.answer(Number(e.key) - 1); e.preventDefault(); }
-      else if (e.key === 'ArrowRight') this.move(1);
-      else if (e.key === 'ArrowLeft') this.move(-1);
-    };
-    window.addEventListener('keydown', this._key);
+    this._hwIv = setInterval(() => { if (this.state.me) this.setState({ tick: Date.now() }); }, 30000);
   }
-  componentWillUnmount() { clearInterval(this._iv); clearInterval(this._poll); clearInterval(this._hwIv); clearTimeout(this._toast); clearTimeout(this._adv); clearTimeout(this._push); clearTimeout(this._c2); window.removeEventListener('keydown', this._key); }
+  componentWillUnmount() { clearInterval(this._poll); clearInterval(this._hwIv); clearTimeout(this._toast); clearTimeout(this._push); clearTimeout(this._c2); clearTimeout(this._c); }
 
   // ─────────────────────────────────────────── вход
 
@@ -2340,85 +1274,10 @@ class Component extends DCLogic {
   }
 
   enter(user) {
-    const t0 = this.state.db.topics[0];
     this.setState({
       me: user, lg: { u: '', p: '', err: '' },
-      screen: user.role === 'teacher' ? 'klass' : (user.role === 'owner' ? 'sys' : 'topics'),
-      bankTopic: this.state.bankTopic || (t0 && t0.id) || null,
-      sel: [], run: null, resultId: null, cards: null
+      screen: user.role === 'teacher' ? 'hwboard' : (user.role === 'owner' ? 'sys' : 'hwlist')
     });
-  }
-
-  // ─────────────────────────────────────────── тест
-
-  buildRun() {
-    const db = this.state.db, st = this.state, sel = st.sel.filter(tid => this.canTake(db, st.me.id, tid));
-    if (!sel.length) { this.toast('По этим темам попытки закончились — попроси учителя открыть ещё'); return; }
-    const pools = sel.map(tid => ({ tid, qs: db.questions.filter(q => q.topicId === tid) })).filter(p => p.qs.length);
-    if (!pools.length) return;
-    const avail = pools.reduce((s, p) => s + p.qs.length, 0);
-    const total = st.build.len === 'all' ? avail : Math.min(Number(st.build.len), avail);
-    const pm = this.topicPct(db, st.me.id);
-    const flash = db.flash;
-    const w = pools.map(p => {
-      if (st.build.split === 'even') return 1;
-      if (st.build.split === 'weak_first') {
-        const rep = (flash[st.me.id + ':' + p.tid] || {}).repeat || [];
-        return (100 - (pm[p.tid] ?? 50)) + 10 + rep.length * 4;
-      }
-      return p.qs.length;
-    });
-    const sum = w.reduce((a, b) => a + b, 0);
-    const alloc = pools.map((p, i) => Math.min(p.qs.length, Math.max(1, Math.round((total * w[i]) / sum))));
-    let diff = total - alloc.reduce((a, b) => a + b, 0);
-    let guard = 0;
-    while (diff !== 0 && guard++ < 400) {
-      for (let i = 0; i < alloc.length && diff !== 0; i++) {
-        if (diff > 0 && alloc[i] < pools[i].qs.length) { alloc[i]++; diff--; }
-        else if (diff < 0 && alloc[i] > 1) { alloc[i]--; diff++; }
-      }
-      if (guard > 380) break;
-    }
-    const shuffleOpts = this.props.shuffleOptions ?? true;
-    let items = [];
-    pools.forEach((p, i) => {
-      this.shuffle(p.qs).slice(0, alloc[i]).forEach(q => {
-        items.push({ qid: q.id, given: null, photo: null, order: shuffleOpts ? this.shuffle([0, 1, 2, 3, 4]) : [0, 1, 2, 3, 4] });
-      });
-    });
-    items = this.shuffle(items);
-    const startedAt = Date.now();
-    this.setState({
-      screen: 'test',
-      run: { items, idx: 0, startedAt, topicIds: sel.slice(), deadline: st.build.timed ? startedAt + items.length * 60000 : null }
-    });
-  }
-
-  answer(oi) {
-    const run = this.state.run; if (!run) return;
-    const it = run.items[run.idx];
-    const q = this.qmap(this.state.db)[it.qid];
-    const orig = it.order[oi] !== undefined ? it.order[oi] : oi;
-    const fresh = it.given === null;
-    const items = run.items.slice();
-    items[run.idx] = { ...it, given: orig };
-    this.setState({ run: { ...run, items } });
-    if (fresh && run.idx < items.length - 1) {
-      clearTimeout(this._adv);
-      this._adv = setTimeout(() => { const r = this.state.run; if (r) this.setState({ run: { ...r, idx: Math.min(r.idx + 1, r.items.length - 1) } }); }, 260);
-    }
-  }
-
-  move(d) { const run = this.state.run; if (!run) return; this.setState({ run: { ...run, idx: Math.max(0, Math.min(run.items.length - 1, run.idx + d)) } }); }
-
-  finishTest() {
-    const run = this.state.run; if (!run) return;
-    if (this.state.db.settings.proofRequired && !run.items.some(i => i.photo)) { this.toast('Нужен прув: приложи фото решения хотя бы к одному вопросу'); return; }
-    const dur = Math.max(1, Math.round((Date.now() - run.startedAt) / 1000));
-    const items = run.items.map(it => ({ qid: it.qid, given: it.given === null ? -1 : it.given, photo: it.photo }));
-    const att = this.makeAttempt(this.state.db, this.state.me.id, run.topicIds, items, run.startedAt, dur, 'online');
-    this.patch(db => { db.attempts.push(att); });
-    this.setState({ screen: 'result', run: null, resultId: att.id });
   }
 
   // ─────────────────────────────────────────── фото
@@ -2458,92 +1317,23 @@ class Component extends DCLogic {
     return url;
   }
 
-  async pickPhoto(e, cb, kind) {
-    const f = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    const url = await this.downscale(f);
-    if (!url) return;
-    if (this.cloudOn()) {
-      try {
-        const r = await this.apiReq('/photo', { method: 'POST', body: JSON.stringify({ dataUrl: url, kind: kind || 'answers' }) });
-        cb(this.apiBase() + String(r.url).replace(/^\/api/, ''));
-        return;
-      } catch (err) { this.toast('Фото не ушло в хранилище: ' + String(err.message || err).slice(0, 70)); }
-    }
-    cb(url);
-  }
-
-  // ─────────────────────────────────────────── банк
+  // ─────────────────────────────────────────── темы
 
   addTopic() {
     const title = this.state.newTopic.trim();
     if (title.length < 3) { this.toast('Название темы слишком короткое'); return; }
-    const db = this.patch(d => {
+    this.patch(d => {
       const no = d.topics.reduce((m, t) => Math.max(m, t.no), 0) + 1;
       d.topics.push({ id: 'top_' + Math.random().toString(36).slice(2, 7), no, code: 'MM-' + String(no).padStart(2, '0'), title, published: true });
     });
-    const last = db.topics[db.topics.length - 1];
-    this.setState({ newTopic: '', bankTopic: last.id });
+    this.setState({ newTopic: '' });
     this.toast('Тема «' + title + '» добавлена');
   }
 
-  saveQuestion() {
-    const f = this.state.form, tid = this.state.bankTopic;
-    if (!tid) { this.setState({ form: { ...f, err: 'Сначала выбери тему' } }); return; }
-    if (f.text.trim().length < 5) { this.setState({ form: { ...f, err: 'Нет текста вопроса' } }); return; }
-    if (f.opts.filter(o => o.trim()).length < 5) { this.setState({ form: { ...f, err: 'Нужны все 5 вариантов' } }); return; }
-    this.patch(db => {
-      db.questions.push({ id: 'qst_' + Math.random().toString(36).slice(2, 8), topicId: tid, text: f.text.trim(), options: f.opts.map(o => o.trim()), correct: f.correct, photo: f.photo, source: 'manual' });
-    });
-    this.setState({ form: this.emptyForm() });
-    this.toast('Вопрос сохранён · форма готова к следующему');
-  }
-
-  parsePaste(commit) {
-    const tid = this.state.bankTopic;
-    const lines = this.state.paste.split('\n').map(l => l.trim()).filter(l => l);
-    const ok = [], bad = [];
-    lines.forEach((l, i) => {
-      const p = l.split('|').map(x => x.trim());
-      const n = Number(p[6]);
-      if (p.length !== 7 || !p[0] || p.slice(1, 6).filter(x => x).length !== 5 || !(n >= 1 && n <= 5)) { bad.push(i + 1); return; }
-      ok.push({ text: p[0], options: p.slice(1, 6), correct: n - 1 });
-    });
-    if (!commit) {
-      this.setState({ pasteMsg: lines.length ? ('распознано ' + ok.length + ', с ошибкой ' + bad.length + (bad.length ? ' (строки ' + bad.join(', ') + ')' : '')) : 'пусто' });
-      return;
-    }
-    if (!ok.length) { this.setState({ pasteMsg: 'нечего записывать' }); return; }
-    this.patch(db => {
-      ok.forEach(q => db.questions.push({ id: 'qst_' + Math.random().toString(36).slice(2, 8), topicId: tid, text: q.text, options: q.options, correct: q.correct, photo: null, source: 'paste' }));
-    });
-    this.setState({ paste: '', pasteMsg: 'записано ' + ok.length + (bad.length ? ', пропущено ' + bad.length : '') });
-    this.toast('В тему добавлено вопросов: ' + ok.length);
-  }
-
-  delQuestion(id) {
-    const used = this.state.db.attempts.some(a => a.items.some(i => i.qid === id));
-    this.patch(db => { db.questions = db.questions.filter(q => q.id !== id); });
-    this.toast(used ? 'Вопрос удалён из банка · в прошлых попытках он остался' : 'Вопрос удалён');
-  }
-
-  // ─────────────────────────────────────────── карточки
-
-  flashKey(tid) { return this.state.me.id + ':' + tid; }
-  markCard(kind) {
-    const c = this.state.cards; if (!c) return;
-    const qs = this.state.db.questions.filter(q => q.topicId === c.topicId);
-    const q = qs[c.idx % qs.length]; if (!q) return;
-    const key = this.flashKey(c.topicId);
-    this.patch(db => {
-      const rec = db.flash[key] || (db.flash[key] = { known: [], repeat: [] });
-      rec.known = rec.known.filter(x => x !== q.id);
-      rec.repeat = rec.repeat.filter(x => x !== q.id);
-      rec[kind].push(q.id);
-      rec.lastSeenAt = Date.now();
-    });
-    this.setState({ cards: { ...c, idx: (c.idx + 1) % qs.length, flipped: false } });
+  delTopic(id) {
+    if ((this.state.db.homeworks || []).some(h => (h.topicIds || []).indexOf(id) >= 0)) { this.toast('К теме привязаны ДЗ — удалить нельзя'); return; }
+    this.patch(d => { d.topics = d.topics.filter(t => t.id !== id); });
+    this.toast('Тема удалена');
   }
 
   // ─────────────────────────────────────────── домашние задания (этап A)
@@ -2937,56 +1727,39 @@ class Component extends DCLogic {
 
   sqlCore() {
     return [
-      'create type user_role as enum (\'owner\',\'teacher\',\'student\');',
+      '-- кому: оба списка пустые = все ученики центра',
+      'create table homeworks (',
+      '  id text primary key, center_id text not null references centers,',
+      '  title text not null, topic_ids text[] not null default \'{}\',',
+      '  target jsonb not null,            -- {groupIds:[], studentIds:[]}',
+      '  mode text not null,               -- photo | video | any',
+      '  explain_video boolean not null default false,',
+      '  publish_at timestamptz not null,  -- до этого ученик ДЗ не видит',
+      '  due_at timestamptz not null,',
+      '  late_window_h integer not null default 0,',
+      '  state text not null,              -- draft | scheduled',
+      '  archived_at timestamptz);         -- удаления нет, только архив',
       '',
-      'create table topics (',
-      '  id uuid primary key default gen_random_uuid(),',
-      '  center_id uuid not null references centers,',
-      '  no smallint not null, code text, title text not null,',
-      '  published boolean not null default true, archived_at timestamptz,',
-      '  unique (center_id, no));',
+      '-- student_id null = общая задача; ответ ученику — после срока',
+      'create table homework_tasks (',
+      '  id text primary key, hw_id text references homeworks,',
+      '  student_id text, n smallint, text text not null, answer text);',
       '',
-      '-- MVP: ровно 5 вариантов, ровно один верный (0-based)',
-      'create table questions (',
-      '  id uuid primary key default gen_random_uuid(),',
-      '  topic_id uuid not null references topics on delete restrict,',
-      '  text text not null,',
-      '  options jsonb not null check (jsonb_array_length(options)=5),',
-      '  correct_index smallint not null check (correct_index between 0 and 4),',
-      '  photo_path text,            -- storage: questions/<id>.jpg',
-      '  created_by uuid references app_users, archived_at timestamptz);',
+      '-- личный срок: «Пересдать до…»',
+      'create table homework_overrides (',
+      '  hw_id text, student_id text, due_at timestamptz not null,',
+      '  primary key (hw_id, student_id));',
       '',
-      'create table attempts (',
-      '  id uuid primary key default gen_random_uuid(),',
-      '  student_id uuid not null references app_users,',
-      '  group_id uuid references groups,',
-      '  score_raw smallint, score_max smallint, score_pct smallint,',
-      '  delta_pct smallint, passed boolean,',
-      '  pass_threshold smallint not null,   -- копия порога, не меняется',
-      '  duration_sec int, score_source score_source not null default \'online\',',
-      '  photo_path text, flags text[] not null default \'{}\',',
-      '  finished_at timestamptz);',
+      'create table homework_submissions (',
+      '  id text primary key, hw_id text, student_id text,',
+      '  submitted_at timestamptz not null, late boolean not null,',
+      '  grade smallint check (grade between 0 and 10), -- null = ждёт учителя',
+      '  rejected boolean not null default false,       -- фейк',
+      '  archived boolean not null default false);      -- заменена пересдачей',
       '',
-      'create table attempt_answers (',
-      '  attempt_id uuid references attempts on delete cascade,',
-      '  question_id uuid references questions on delete restrict,',
-      '  topic_id uuid references topics on delete restrict,',
-      '  given_index smallint, is_correct boolean, score smallint,',
-      '  photo_path text,            -- storage: answers/<attempt>/<question>.jpg',
-      '  primary key (attempt_id, question_id));',
-      '',
-      '-- разбивка по темам считается один раз при завершении',
-      'create table attempt_topics (',
-      '  attempt_id uuid references attempts on delete cascade,',
-      '  topic_id uuid references topics, asked smallint,',
-      '  score smallint, max smallint, pct smallint,',
-      '  primary key (attempt_id, topic_id));',
-      '',
-      '-- тепловая карта класса = вьюха, а не пересчёт на клиенте',
-      'create view v_group_topic as',
-      'select u.group_id, s.topic_id, round(avg(s.pct))::int avg_pct',
-      'from v_student_topic s join app_users u on u.id = s.student_id',
-      'group by u.group_id, s.topic_id;'
+      '-- статус и 0 за несдачу считаются при чтении, без cron',
+      'create view v_hw_status as ...;   -- hidden | open | wait | late_wait |',
+      '                                  -- graded | missed_open | missed | rejected'
     ].join('\n');
   }
 
@@ -3038,20 +1811,9 @@ class Component extends DCLogic {
     };
   }
 
-  proofMeta(a) {
-    const M = {
-      none: { label: 'Прув не приложен', cls: 'tag-outline' },
-      pending: { label: 'Прув на проверке', cls: 'tag-accent' },
-      ok: { label: 'Прув зачтён', cls: 'tag-neutral' },
-      no: { label: 'Прув отклонён', cls: 'tag-accent' }
-    };
-    return M[a.proofState || 'none'] || M.none;
-  }
-
   renderVals() {
     const st = this.state, db = st.db, me = st.me;
-    const tm = this.tmap(db), qm = this.qmap(db);
-    const th = this.threshold();
+    const tm = this.tmap(db);
     const base = {
       isLogin: !me, isApp: !!me, toast: st.toast, toastShow: st.toast ? 'block' : 'none',
       lg: {
@@ -3068,7 +1830,7 @@ class Component extends DCLogic {
 
     const isT = me.role === 'teacher';
     const isA = me.role === 'owner';
-    const scrKeys = ['topics', 'build', 'test', 'result', 'cards', 'hist', 'klass', 'heat', 'student', 'attempt', 'bank', 'tasks', 'pupils', 'sys', 'people', 'hw', 'hwboard', 'hwcheck', 'hwlist', 'hwdo'];
+    const scrKeys = ['student', 'themes', 'pupils', 'sys', 'people', 'hw', 'hwboard', 'hwcheck', 'hwlist', 'hwdo'];
     const scr = {}; scrKeys.forEach(k => { scr[k] = st.screen === k; });
     const go = s => () => this.setState({ screen: s });
     const now = this.nowMs();
@@ -3083,14 +1845,14 @@ class Component extends DCLogic {
     const tabDefs = isA
       ? [['sys', 'Системы'], ['people', 'Люди']]
       : (isT
-        ? [['klass', 'Класс'], ['heat', 'Статистика'], ['hw', 'ДЗ'], ['hwboard', 'Пульт ДЗ' + hwBadge], ['tasks', 'Задания'], ['pupils', 'Ученики'], ['bank', 'Банк вопросов']]
-        : [['topics', 'Темы'], ['hwlist', 'ДЗ' + hwBadge], ['cards', 'Карточки'], ['hist', 'История']]);
-    const groupOf = { klass: 'klass', heat: 'heat', bank: 'bank', tasks: 'tasks', pupils: 'pupils', sys: 'sys', people: 'people', student: 'pupils', attempt: 'klass', topics: 'topics', build: 'topics', test: 'topics', result: 'topics', cards: 'cards', hist: 'hist', hw: 'hw', hwboard: 'hwboard', hwcheck: 'hwboard', hwlist: 'hwlist', hwdo: 'hwlist' };
+        ? [['hwboard', 'Пульт ДЗ' + hwBadge], ['hw', 'ДЗ'], ['pupils', 'Ученики'], ['themes', 'Темы']]
+        : [['hwlist', 'Домашние задания' + hwBadge]]);
+    const groupOf = { themes: 'themes', pupils: 'pupils', sys: 'sys', people: 'people', student: st.backTo === 'hwboard' ? 'hwboard' : 'pupils', hw: 'hw', hwboard: 'hwboard', hwcheck: 'hwboard', hwlist: 'hwlist', hwdo: 'hwlist' };
 
     const out = {
       ...base,
       me: { name: me.name, roleLabel: isA ? 'Админ' : (isT ? 'Учитель' : 'Ученик'), group: me.group },
-      logout: () => this.setState({ me: null, screen: 'login', run: null, sel: [], cards: null }),
+      logout: () => this.setState({ me: null, screen: 'login', viewStudent: null }),
       tabs: tabDefs.map(([k, label]) => {
         const a = groupOf[st.screen] === k;
         return { label, on: go(k), bg: a ? 'var(--color-neutral-100)' : 'transparent', fg: a ? 'var(--color-text)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)', bd: a ? 'var(--color-accent)' : 'transparent' };
@@ -3098,203 +1860,8 @@ class Component extends DCLogic {
       scr
     };
 
-    // ── ученик: темы
+    // ── ученик: только ДЗ
     if (!isT && !isA) {
-      const pm = this.topicPct(db, me.id);
-      const counts = {}; db.topics.forEach(t => { counts[t.id] = db.questions.filter(q => q.topicId === t.id).length; });
-      const selQ = st.sel.reduce((s, id) => s + (counts[id] || 0), 0);
-      const openN = db.topics.filter(t => this.canTake(db, me.id, t.id)).length;
-      const asgN = db.topics.filter(t => this.allowed(db, me.id, t.id) > 0).length;
-      const doneN = db.topics.filter(t => this.allowed(db, me.id, t.id) > 0 && this.topicDone(db, me.id, t.id)).length;
-      out.tp = {
-        stats: 'назначено тем: ' + asgN + ' · сдано ' + doneN + ' · открыто попыток по ' + openN,
-        sumLabel: st.sel.length ? ('Выбрано: ' + st.sel.length + ' · ' + selQ + ' вопросов доступно') : 'Отметь темы, которые назначил учитель',
-        noSel: st.sel.filter(id => this.canTake(db, me.id, id)).length === 0,
-        all: () => this.setState({ sel: db.topics.filter(t => this.canTake(db, me.id, t.id)).map(t => t.id) }),
-        none: () => this.setState({ sel: [] }),
-        build: () => this.setState({ screen: 'build', build: { ...st.build, len: this.props.defaultLength === 'all' ? 'all' : Number(this.props.defaultLength ?? 20) } }),
-        cards: () => this.setState({ screen: 'cards', cards: { topicId: st.sel[0] || db.topics[0].id, idx: 0, flipped: false } }),
-        list: db.topics.map(t => {
-          const on = st.sel.indexOf(t.id) >= 0;
-          const pct = pm[t.id];
-          const al = this.allowed(db, me.id, t.id), us = this.used(db, me.id, t.id);
-          const done = this.topicDone(db, me.id, t.id);
-          const free = al > 0 && us < al;
-          const state = al === 0 ? 'off' : (done ? 'done' : (free ? 'open' : 'lock'));
-          const stLabel = { off: 'не назначено', done: 'сдано', open: 'попытки ' + us + '/' + al, lock: 'лимит ' + us + '/' + al }[state];
-          const stBg = { off: 'var(--color-neutral-200)', done: 'var(--color-neutral-800)', open: 'var(--color-accent-100)', lock: 'var(--color-accent)' }[state];
-          const stFg = { off: 'color-mix(in srgb, var(--color-text) 60%, transparent)', done: 'var(--color-neutral-100)', open: 'var(--color-accent-900)', lock: 'var(--color-bg)' }[state];
-          return {
-            no: String(t.no).padStart(2, '0'), title: t.title, count: (counts[t.id] || 0) + ' вопросов',
-            stLabel, stBg, stFg,
-            pctLabel: pct === undefined ? 'не проходил' : ('твои ' + pct + '%'),
-            pctW: pct === undefined ? 0 : pct,
-            barBg: pct === undefined ? 'transparent' : (on ? 'var(--color-accent-700)' : this.barFor(pct)),
-            bg: on ? 'var(--color-accent-100)' : (free ? 'var(--color-neutral-100)' : 'var(--color-bg)'),
-            bd: on ? 'var(--color-accent)' : 'var(--color-divider)',
-            op: free ? '1' : '0.62',
-            noFg: on ? 'var(--color-accent-700)' : 'var(--color-text)',
-            metaFg: on ? 'var(--color-accent-700)' : 'color-mix(in srgb, var(--color-text) 60%, transparent)',
-            boxBd: on ? 'var(--color-accent-700)' : 'var(--color-divider)',
-            boxBg: on ? 'var(--color-accent)' : 'transparent',
-            mark: on ? '✓' : '',
-            on: () => {
-              if (!free) { this.toast(al === 0 ? 'Эту тему учитель ещё не назначил' : 'Попытки по теме кончились — попроси учителя открыть ещё'); return; }
-              this.setState({ sel: on ? st.sel.filter(x => x !== t.id) : st.sel.concat([t.id]) });
-            }
-          };
-        })
-      };
-
-      const avail = st.sel.reduce((s, id) => s + (counts[id] || 0), 0);
-      const lens = [[10, '10 вопросов'], [20, '20 вопросов'], [40, '40 вопросов'], ['all', 'Все ' + avail]];
-      const splits = [['proportional', 'Пропорционально'], ['even', 'Равномерно'], ['weak_first', 'Добить слабые']];
-      const notes = {
-        proportional: 'Больше вопросов из больших тем — обычный режим для контрольного среза.',
-        even: 'Одинаковое число вопросов с каждой темы, даже если тема маленькая.',
-        weak_first: 'Больше вопросов оттуда, где процент ниже и где ты отмечал «Повторить» в карточках.'
-      };
-      out.bd = {
-        picked: st.sel.map(id => String((tm[id] || {}).no).padStart(2, '0')).join(' · ') + ' — выбрано тем: ' + st.sel.length,
-        lenOpts: lens.map(([v, label]) => ({ label, ...this.pill(String(st.build.len) === String(v)), on: () => this.setState({ build: { ...st.build, len: v } }) })),
-        splitOpts: splits.map(([v, label]) => ({ label, ...this.pill(st.build.split === v), on: () => this.setState({ build: { ...st.build, split: v } }) })),
-        timeOpts: [[false, 'Без ограничения'], [true, '1 минута на вопрос']].map(([v, label]) => ({ label, ...this.pill(st.build.timed === v), on: () => this.setState({ build: { ...st.build, timed: v } }) })),
-        splitNote: notes[st.build.split],
-        summary: (st.build.len === 'all' ? avail : Math.min(Number(st.build.len), avail)) + ' вопросов · доступно ' + avail,
-        back: () => this.setState({ screen: 'topics' }),
-        start: () => this.buildRun()
-      };
-
-      // ── тест
-      if (st.run) {
-        const run = st.run, it = run.items[run.idx], q = qm[it.qid];
-        const left = run.deadline ? Math.max(0, Math.round((run.deadline - Date.now()) / 1000)) : null;
-        if (left === 0 && run.deadline) setTimeout(() => { if (this.state.run) this.finishTest(); }, 0);
-        const answered = run.items.filter(x => x.given !== null).length;
-        out.ts = {
-          pos: 'Вопрос ' + (run.idx + 1) + ' / ' + run.items.length,
-          topicTitle: String((tm[q.topicId] || {}).no).padStart(2, '0') + ' · ' + (tm[q.topicId] || {}).title,
-          text: q.text,
-          qPhoto: q.photo || this.PX, hasQPhoto: !!q.photo,
-          answeredLabel: 'отвечено ' + answered + ' из ' + run.items.length,
-          timer: left === null ? 'без таймера' : this.fmtTime(left),
-          timerFg: left !== null && left < 60 ? 'var(--color-accent)' : 'var(--color-text)',
-          opts: it.order.map((orig, i) => {
-            const on = it.given === orig;
-            return {
-              letter: 'ABCDE'[i], text: q.options[orig],
-              bg: on ? 'var(--color-accent-100)' : 'var(--color-bg)',
-              bd: on ? 'var(--color-accent)' : 'var(--color-divider)',
-              fg: on ? 'var(--color-accent-900)' : 'var(--color-text)',
-              on: () => this.answer(i)
-            };
-          }),
-          dots: run.items.map((x, i) => {
-            const cur = i === run.idx, done = x.given !== null;
-            return {
-              label: String(i + 1),
-              bg: cur ? 'var(--color-accent)' : (done ? 'var(--color-neutral-800)' : 'transparent'),
-              fg: cur || done ? 'var(--color-bg)' : 'color-mix(in srgb, var(--color-text) 60%, transparent)',
-              bd: cur ? 'var(--color-accent)' : 'var(--color-divider)',
-              on: () => this.setState({ run: { ...run, idx: i } })
-            };
-          }),
-          prev: () => this.move(-1), next: () => this.move(1), finish: () => this.finishTest(),
-          photoShow: (this.props.allowAnswerPhoto ?? true) ? 'inline-flex' : 'none',
-          photoLabel: it.photo ? 'Заменить фото' : 'Фото решения',
-          myPhoto: it.photo || this.PX, hasMyPhoto: !!it.photo,
-          onPhoto: e => this.pickPhoto(e, url => {
-            const r = this.state.run; if (!r) return;
-            const items = r.items.slice(); items[r.idx] = { ...items[r.idx], photo: url };
-            this.setState({ run: { ...r, items } });
-          })
-        };
-      }
-
-      // ── результат
-      const att = db.attempts.filter(a => a.id === st.resultId)[0];
-      if (att) {
-        const fail = !att.passed;
-        out.rs = {
-          raw: att.raw, max: att.max, pct: att.pct,
-          statusLabel: att.passed ? 'Сдал' : 'Не сдал',
-          tagCls: att.passed ? 'tag-neutral' : 'tag-accent',
-          topicsN: att.topicIds.length + ' тем',
-          when: this.fmtDate(att.finishedAt),
-          bg: fail ? 'var(--color-accent-100)' : 'var(--color-neutral-100)',
-          bd: fail ? 'var(--color-accent)' : 'var(--color-divider)',
-          fg: fail ? 'var(--color-accent-700)' : 'var(--color-text)',
-          barBg: fail ? 'var(--color-accent)' : 'var(--color-neutral-900)',
-          delta: att.delta === null ? 'первая попытка' : ((att.delta > 0 ? '+' : '') + att.delta + ' п.п. к прошлой'),
-          statusLine: (att.passed ? 'СДАЛ' : 'НЕ СДАЛ') + ' · порог ' + att.threshold + '%',
-          durLabel: this.fmtTime(att.durationSec) + ' · ' + (att.source === 'online' ? 'онлайн' : 'фото'),
-          proofLabel: this.proofMeta(att).label, proofTag: this.proofMeta(att).cls,
-          proofs: (att.proofs || []).map((p, i) => ({ src: p, drop: () => this.dropProof(att.id, i) })),
-          hasProofs: !!(att.proofs && att.proofs.length),
-          shots: att.items.filter(i => i.photo).length + ' фото прикреплено к вопросам прямо в тесте',
-          proofNote: att.proofState === 'no'
-            ? 'Учитель не принял прув и открыл ещё одну попытку по этим темам.'
-            : (att.proofState === 'ok' ? 'Учитель принял прув — видно, что решал сам.' : 'Сфотографируй черновик или тетрадь с решением — до шести снимков. Это доказательство, что тест не угадан.'),
-          onProof: e => { const f = e.target.files && e.target.files[0]; if (f) this.addProof(att.id, f); e.target.value = ''; },
-          topics: att.breakdown.slice().sort((a, b) => a.pct - b.pct).map(b => ({
-            title: String((tm[b.topicId] || {}).no).padStart(2, '0') + ' · ' + (tm[b.topicId] || {}).title,
-            score: b.score + '/' + b.max + ' · ' + b.pct + '%', pctW: b.pct, barBg: this.barFor(b.pct)
-          })),
-          wrongLabel: att.items.filter(i => qm[i.qid] && i.given !== qm[i.qid].correct).length ? 'Разбор неверных' : 'Ошибок нет',
-          wrong: att.items.map((i, n) => ({ i, n })).filter(x => qm[x.i.qid] && x.i.given !== qm[x.i.qid].correct).map(x => {
-            const q = qm[x.i.qid];
-            return {
-              no: '№' + (x.n + 1),
-              topicTitle: String((tm[q.topicId] || {}).no).padStart(2, '0') + ' · ' + (tm[q.topicId] || {}).title,
-              text: q.text,
-              given: x.i.given >= 0 ? q.options[x.i.given] : 'не ответил',
-              correct: q.options[q.correct]
-            };
-          }),
-          again: () => this.setState({ screen: 'topics', resultId: null }),
-          toCards: () => {
-            const weak = att.breakdown.slice().sort((a, b) => a.pct - b.pct)[0];
-            this.setState({ screen: 'cards', cards: { topicId: weak ? weak.topicId : db.topics[0].id, idx: 0, flipped: false } });
-          }
-        };
-      }
-
-      // ── карточки
-      const cTid = (st.cards && st.cards.topicId) || st.sel[0] || db.topics[0].id;
-      const cQs = db.questions.filter(q => q.topicId === cTid);
-      const cIdx = st.cards ? st.cards.idx % Math.max(1, cQs.length) : 0;
-      const cQ = cQs[cIdx];
-      const flipped = !!(st.cards && st.cards.flipped);
-      const rec = db.flash[me.id + ':' + cTid] || { known: [], repeat: [] };
-      out.cd = {
-        picker: db.topics.map(t => ({ label: String(t.no).padStart(2, '0'), ...this.pill(t.id === cTid), on: () => this.setState({ cards: { topicId: t.id, idx: 0, flipped: false } }) })),
-        head: String((tm[cTid] || {}).no).padStart(2, '0') + ' · ' + ((tm[cTid] || {}).title || '').toUpperCase(),
-        pos: cQs.length ? (String(cIdx + 1).padStart(2, '0') + ' / ' + cQs.length) : '0 / 0',
-        kicker: flipped ? 'Верно' : 'Вопрос',
-        text: cQ ? (flipped ? cQ.options[cQ.correct] : cQ.text) : 'В этой теме пока нет вопросов',
-        hint: flipped ? 'Отметь «Знаю» или «Повторить» — это влияет на режим «добить слабые»' : 'Нажми «Перевернуть», чтобы увидеть верный вариант',
-        bg: flipped ? 'var(--color-neutral-900)' : 'var(--color-neutral-100)',
-        bd: flipped ? 'var(--color-neutral-900)' : 'var(--color-divider)',
-        fg: flipped ? '#fff' : 'var(--color-text)',
-        kickerFg: flipped ? 'var(--color-accent-400)' : 'color-mix(in srgb, var(--color-text) 55%, transparent)',
-        knownN: 'знаю: ' + rec.known.length, repeatN: 'повторить: ' + rec.repeat.length,
-        flip: () => this.setState({ cards: { topicId: cTid, idx: cIdx, flipped: !flipped } }),
-        known: () => this.markCard('known'),
-        repeat: () => this.markCard('repeat')
-      };
-
-      // ── история
-      const mine = this.studentAttempts(db, me.id);
-      out.hs = {
-        empty: mine.length ? '' : 'Попыток пока нет — выбери темы и пройди первый тест.',
-        rows: mine.map(a => ({
-          date: this.fmtDate(a.finishedAt), topics: a.topicIds.map(id => String((tm[id] || {}).no).padStart(2, '0')).join(' '),
-          score: a.raw + '/' + a.max, pct: a.pct, dur: this.fmtTime(a.durationSec),
-          status: a.passed ? 'Сдал' : 'Не сдал', tagCls: a.passed ? 'tag-neutral' : 'tag-accent',
-          open: () => this.setState({ screen: 'result', resultId: a.id })
-        }))
-      };
-
       // ── ДЗ ученика
       const myHw = this.hwList(db).filter(h => h.state !== 'draft' && now >= h.publishAt && this.isTarget(h, me));
       const hwTopics = h => (h.topicIds || []).map(id => String((tm[id] || {}).no || '').padStart(2, '0')).filter(x => x !== '00').join(' · ');
@@ -3371,211 +1938,15 @@ class Component extends DCLogic {
       return out;
     }
 
-    // ── учитель: класс
+    // ── учитель: выборка по классу
     const allStudents = db.users.filter(u => u.role === 'student');
     const students = st.grp ? allStudents.filter(u => u.groupId === st.grp) : allStudents;
     out.gs = {
       show: isT,
       pills: [{ id: null, label: 'Все классы', n: allStudents.length }]
         .concat(db.groups.map(g => ({ id: g.id, label: g.title, n: allStudents.filter(u => u.groupId === g.id).length })))
-        .map(x => ({ label: x.label + ' · ' + x.n, ...this.pill(st.grp === x.id), on: () => this.setState({ grp: x.id, tk: { ...st.tk, students: [] }, viewStudent: null, filter: 'all' }) })),
+        .map(x => ({ label: x.label + ' · ' + x.n, ...this.pill(st.grp === x.id), on: () => this.setState({ grp: x.id, viewStudent: null }) })),
       stats: (st.grp ? this.gTitle(db, st.grp) : 'все классы') + ' · в выборке учеников: ' + students.length
-    };
-    const flagText = { too_fast: 'Слишком быстро для такого числа вопросов — флаг too_fast.', narrow_scope: 'Взято мало тем — узкий тест, процент нельзя сравнивать с классом.' };
-    let cards = students.map(u => {
-      const list = this.studentAttempts(db, u.id);
-      return { u, last: list[0], n: list.length };
-    });
-    const never = cards.filter(c => !c.last).map(c => ({ name: c.u.name, group: c.u.group, hwLine: this.hwLine(db, c.u, now) }));
-    let withA = cards.filter(c => c.last);
-    if (st.filter === 'failed') withA = withA.filter(c => !c.last.passed);
-    if (st.filter === 'passed') withA = withA.filter(c => c.last.passed);
-    withA.sort((a, b) => st.sort === 'date' ? b.last.finishedAt - a.last.finishedAt : (st.sort === 'name' ? a.u.name.localeCompare(b.u.name) : b.last.pct - a.last.pct));
-    out.kl = {
-      stats: students.length + ' учеников · сдали последний тест: ' + students.filter(u => { const l = this.studentAttempts(db, u.id)[0]; return l && l.passed; }).length + ' · порог ' + th + '%',
-      filters: [['all', 'Все'], ['failed', 'Не сдали'], ['passed', 'Сдали']].map(([v, label]) => ({ label, ...this.pill(st.filter === v), on: () => this.setState({ filter: v }) })),
-      sorts: [['pct', 'По проценту'], ['date', 'По дате'], ['name', 'По имени']].map(([v, label]) => ({ label, ...this.pill(st.sort === v), on: () => this.setState({ sort: v }) })),
-      never,
-      cards: withA.map(c => {
-        const a = c.last, fail = !a.passed;
-        return {
-          name: c.u.name, status: a.passed ? 'Сдал' : 'Не сдал', tagCls: a.passed ? 'tag-neutral' : 'tag-accent',
-          topicsN: a.topicIds.length + ' тем', when: this.fmtDate(a.finishedAt) + ' · ' + this.fmtTime(a.durationSec),
-          raw: a.raw, max: a.max, pct: a.pct,
-          delta: a.delta === null ? 'первая' : ((a.delta > 0 ? '+' : '') + a.delta + ' п.п.'),
-          bg: fail ? 'var(--color-accent-100)' : 'var(--color-neutral-100)',
-          bd: fail ? 'var(--color-accent)' : 'var(--color-divider)',
-          fg: fail ? 'var(--color-accent-700)' : 'var(--color-text)',
-          barBg: fail ? 'var(--color-accent)' : 'var(--color-neutral-900)',
-          statusLine: (a.passed ? 'СДАЛ' : 'НЕ СДАЛ') + ' · порог ' + a.threshold + '%',
-          attemptsN: 'попытка ' + c.n,
-          topics: a.breakdown.slice().sort((x, y) => x.pct - y.pct).slice(0, 3).map(b => ({
-            title: String((tm[b.topicId] || {}).no).padStart(2, '0') + ' · ' + ((tm[b.topicId] || {}).title || '').split(':')[0],
-            pct: b.pct, pctW: b.pct, barBg: this.barFor(b.pct)
-          })),
-          flags: a.flags.map(f => ({ label: flagText[f] || f })),
-          hwLine: this.hwLine(db, c.u, now),
-          openAttempt: () => this.setState({ screen: 'attempt', viewAttempt: a.id, backTo: 'klass' }),
-          openStudent: () => this.setState({ screen: 'student', viewStudent: c.u.id })
-        };
-      })
-    };
-
-    // ── статистика класса
-    const pctOf = (a, b) => (b ? Math.round((a * 100) / b) : 0);
-    const cellStyle = pct => {
-      if (pct === undefined) return { label: '—', bg: 'transparent', fg: 'color-mix(in srgb, var(--color-text) 35%, transparent)', fw: '400' };
-      if (pct < 50) return { label: pct + '%', bg: 'var(--color-accent-300)', fg: 'var(--color-accent-900)', fw: '700' };
-      if (pct < 70) return { label: pct + '%', bg: 'var(--color-accent-200)', fg: 'var(--color-accent-800)', fw: '700' };
-      return { label: pct + '%', bg: 'transparent', fg: 'var(--color-text)', fw: '400' };
-    };
-    const stRows = students.map(u => {
-      const list = this.studentAttempts(db, u.id);
-      const totalPct = list.length ? Math.round(list.reduce((s, a) => s + a.raw, 0) * 100 / Math.max(1, list.reduce((s, a) => s + a.max, 0))) : undefined;
-      let asg = 0, done = 0, locked = 0;
-      const cells = db.topics.map(t => {
-        const al = this.allowed(db, u.id, t.id), us = this.used(db, u.id, t.id);
-        const b = this.bestPct(db, u.id, t.id), ok = b !== undefined && b >= th;
-        if (al > 0) { asg++; if (ok) done++; else if (us >= al) locked++; }
-        const c = cellStyle(b);
-        return { ...c, sub: al > 0 ? (us + '/' + al) : '—', mark: ok ? '✓' : '' };
-      });
-      const state = asg === 0 ? 'none' : (done === asg ? 'all' : (locked ? 'lock' : 'work'));
-      return {
-        name: u.name, group: u.group, cells,
-        total: totalPct === undefined ? '—' : totalPct + '%', totalV: totalPct,
-        attemptsN: String(list.length),
-        doneLabel: asg ? (done + '/' + asg) : '—',
-        status: { none: 'нет заданий', all: 'всё сдал', lock: 'нужна попытка', work: 'в работе' }[state],
-        tagCls: { none: 'tag-outline', all: 'tag-neutral', lock: 'tag-accent', work: 'tag-outline' }[state],
-        open: () => this.setState({ screen: 'student', viewStudent: u.id, backTo: 'heat' })
-      };
-    });
-    const colStat = db.topics.map(t => {
-      let sum = 0, n = 0, pass = 0, weak = 0, none = 0, asg = 0;
-      students.forEach(u => {
-        if (this.allowed(db, u.id, t.id) > 0) asg++;
-        const b = this.bestPct(db, u.id, t.id);
-        if (b === undefined) { none++; return; }
-        sum += b; n++;
-        if (b >= th) pass++; else if (b < 50) weak++;
-      });
-      return { t, avg: n ? Math.round(sum / n) : undefined, pass, weak, none, n, asg };
-    });
-    const avgs = colStat.map(c => c.avg);
-    const worstI = avgs.reduce((bi, v, i) => (v !== undefined && (bi < 0 || v < avgs[bi]) ? i : bi), -1);
-    const allAtt = db.attempts;
-    const avgAll = allAtt.length ? Math.round(allAtt.reduce((s, a) => s + a.raw, 0) * 100 / Math.max(1, allAtt.reduce((s, a) => s + a.max, 0))) : 0;
-    const asgTotal = stRows.reduce((s, r) => s + (r.doneLabel === '—' ? 0 : Number(r.doneLabel.split('/')[1])), 0);
-    const asgDone = stRows.reduce((s, r) => s + (r.doneLabel === '—' ? 0 : Number(r.doneLabel.split('/')[0])), 0);
-    const passedLast = students.filter(u => { const l = this.studentAttempts(db, u.id)[0]; return l && l.passed; }).length;
-    const active = students.filter(u => this.studentAttempts(db, u.id).length > 0).length;
-    const proofUp = allAtt.filter(a => (a.proofs || []).length).length;
-    const proofOk = allAtt.filter(a => a.proofState === 'ok').length;
-    const proofWait = allAtt.filter(a => a.proofState === 'pending').length;
-    const need = [];
-    students.forEach(u => db.topics.forEach(t => {
-      const al = this.allowed(db, u.id, t.id), us = this.used(db, u.id, t.id);
-      if (al > 0 && us >= al && !this.topicDone(db, u.id, t.id)) {
-        const b = this.bestPct(db, u.id, t.id);
-        need.push({
-          name: u.name,
-          topic: String(t.no).padStart(2, '0') + ' · ' + t.title.split(':')[0],
-          pct: (b === undefined ? '—' : b + '%') + ' · истрачено ' + us + '/' + al,
-          give: () => this.grant(u.id, t.id, 1)
-        });
-      }
-    }));
-    out.ht = {
-      thrLabel: 'Порог «сдал» — ' + th + '%. В клетке — лучший процент ученика по теме и истраченные попытки.',
-      kpi: [
-        { label: 'Сдали последний тест', value: passedLast + '/' + students.length, note: pctOf(passedLast, students.length) + '% класса', fg: passedLast * 2 < students.length ? 'var(--color-accent)' : 'var(--color-text)' },
-        { label: 'Средний балл класса', value: avgAll + '%', note: 'порог ' + th + '%', fg: avgAll < th ? 'var(--color-accent)' : 'var(--color-text)' },
-        { label: 'Задания закрыты', value: asgDone + '/' + asgTotal, note: pctOf(asgDone, asgTotal) + '% назначенных тем', fg: asgDone * 2 < asgTotal ? 'var(--color-accent)' : 'var(--color-text)' },
-        { label: 'Попыток сдано', value: String(allAtt.length), note: 'в среднем ' + (students.length ? (allAtt.length / students.length).toFixed(1) : '0') + ' на ученика', fg: 'var(--color-text)' },
-        { label: 'Прувы зачтены', value: proofOk + '/' + proofUp, note: proofWait ? (proofWait + ' ждут проверки') : 'на проверке пусто', fg: proofWait ? 'var(--color-accent)' : 'var(--color-text)' },
-        { label: 'Не начинали', value: String(students.length - active), note: active + ' уже проходили тесты', fg: active < students.length ? 'var(--color-accent)' : 'var(--color-text)' }
-      ],
-      rank: stRows.slice().sort((a, b) => (b.totalV === undefined ? -1 : b.totalV) - (a.totalV === undefined ? -1 : a.totalV)).map((r, i) => ({ ...r, pos: String(i + 1).padStart(2, '0') })),
-      cols: db.topics.map(t => ({ no: String(t.no).padStart(2, '0'), title: t.title })),
-      rows: stRows,
-      avg: avgs.map((v, i) => {
-        const c = cellStyle(v);
-        if (i === worstI && v !== undefined) return { label: v + '%', bg: 'var(--color-accent)', fg: 'var(--color-bg)', fw: '700' };
-        return { ...c, fw: '700' };
-      }),
-      avgTotal: (() => { const all = avgs.filter(v => v !== undefined); return all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) + '%' : '—'; })(),
-      tstats: colStat.map(c => ({
-        no: String(c.t.no).padStart(2, '0'), title: c.t.title,
-        avgLabel: c.avg === undefined ? '—' : c.avg + '%',
-        pctW: c.avg === undefined ? 0 : c.avg,
-        barBg: c.avg === undefined ? 'transparent' : this.barFor(c.avg),
-        pass: String(c.pass), weak: String(c.weak), none: String(c.none),
-        asg: c.asg ? (c.asg + ' уч.') : '—',
-        passW: pctOf(c.pass, students.length), weakW: pctOf(c.weak, students.length), noneW: pctOf(c.none, students.length)
-      })),
-      need, needEmpty: need.length ? '' : 'Никому не нужна дополнительная попытка — лимиты не исчерпаны.',
-      queue: allAtt.filter(a => a.proofState === 'pending').sort((a, b) => b.finishedAt - a.finishedAt).map(a => ({
-        name: (db.users.filter(u => u.id === a.studentId)[0] || {}).name || '—',
-        meta: this.fmtDate(a.finishedAt) + ' · ' + a.pct + '% · снимков ' + (a.proofs || []).length,
-        open: () => this.setState({ screen: 'attempt', viewAttempt: a.id, backTo: 'heat' })
-      })),
-      queueEmpty: proofWait ? '' : 'Прувов на проверке нет.',
-      verdict: worstI >= 0 ? ('Слабее всего идёт тема ' + String(db.topics[worstI].no).padStart(2, '0') + ' — ' + db.topics[worstI].title + ' (' + avgs[worstI] + '%). Её надо объяснить заново всему классу.') : 'Данных пока мало.'
-    };
-
-    // ── задания
-    const tkS = st.tk;
-    out.tk = {
-      n: String(tkS.n),
-      dec: () => this.setState({ tk: { ...tkS, n: Math.max(1, tkS.n - 1) } }),
-      inc: () => this.setState({ tk: { ...tkS, n: Math.min(9, tkS.n + 1) } }),
-      allPill: this.pill(tkS.all), indPill: this.pill(!tkS.all),
-      allLabel: st.grp ? ('Всему классу ' + this.gTitle(db, st.grp)) : 'Всем классам',
-      setAll: () => this.setState({ tk: { ...tkS, all: true } }),
-      setInd: () => this.setState({ tk: { ...tkS, all: false } }),
-      indShow: tkS.all ? 'none' : 'grid',
-      selLabel: (tkS.topics.length ? 'тем: ' + tkS.topics.length : 'темы не отмечены') + ' · ' + (tkS.all ? (st.grp ? this.gTitle(db, st.grp) : 'все классы') : 'учеников: ' + tkS.students.length) + ' · попыток ' + tkS.n,
-      topics: db.topics.map(t => {
-        const on = tkS.topics.indexOf(t.id) >= 0;
-        const av = db.tasks.all[t.id];
-        return {
-          no: String(t.no).padStart(2, '0'), title: t.title,
-          count: db.questions.filter(q => q.topicId === t.id).length + ' вопросов',
-          allVal: av === undefined ? '—' : String(av),
-          mark: on ? '✓' : '',
-          ...this.pill(on),
-          on: () => this.setState({ tk: { ...tkS, topics: on ? tkS.topics.filter(x => x !== t.id) : tkS.topics.concat([t.id]) } })
-        };
-      }),
-      pickAll: () => this.setState({ tk: { ...tkS, topics: db.topics.map(t => t.id) } }),
-      pickNone: () => this.setState({ tk: { ...tkS, topics: [] } }),
-      students: students.map(u => {
-        const on = tkS.students.indexOf(u.id) >= 0;
-        return { name: u.name, group: u.group, ...this.pill(on), on: () => this.setState({ tk: { ...tkS, all: false, students: on ? tkS.students.filter(x => x !== u.id) : tkS.students.concat([u.id]) } }) };
-      }),
-      apply: () => this.assignApply(false),
-      clear: () => this.assignApply(true),
-      proofPill: this.pill(!!db.settings.proofRequired),
-      proofLabel: db.settings.proofRequired ? 'Прув обязателен' : 'Прув по желанию',
-      toggleProof: () => this.patch(d => { d.settings.proofRequired = !d.settings.proofRequired; }),
-      matCols: db.topics.map(t => ({ no: String(t.no).padStart(2, '0'), title: t.title, allVal: db.tasks.all[t.id] === undefined ? '—' : String(db.tasks.all[t.id]), plus: () => this.grantAll(t.id, 1), minus: () => this.grantAll(t.id, -1) })),
-      matRows: students.map(u => ({
-        name: u.name,
-        cells: db.topics.map(t => {
-          const al = this.allowed(db, u.id, t.id), us = this.used(db, u.id, t.id);
-          const done = this.topicDone(db, u.id, t.id);
-          const state = al === 0 ? 'off' : (done ? 'done' : (us >= al ? 'lock' : 'open'));
-          return {
-            label: al === 0 ? '—' : us + '/' + al,
-            mark: done ? '✓' : '',
-            bg: { off: 'transparent', done: 'var(--color-neutral-800)', lock: 'var(--color-accent)', open: 'var(--color-accent-100)' }[state],
-            fg: { off: 'color-mix(in srgb, var(--color-text) 35%, transparent)', done: 'var(--color-neutral-100)', lock: 'var(--color-bg)', open: 'var(--color-accent-900)' }[state],
-            title: u.name + ' · ' + t.title + ' — клик даёт +1 попытку',
-            on: () => this.grant(u.id, t.id, 1)
-          };
-        })
-      }))
     };
 
     // ── ученики (учитель заводит и ведёт классы)
@@ -3597,13 +1968,11 @@ class Component extends DCLogic {
       allPill: this.pill(!st.grp),
       pickAll: () => this.setState({ grp: null }),
       rows: students.map(u => {
-        const list = this.studentAttempts(db, u.id).filter(a => !a.demo);
-        const asg = db.topics.filter(t => this.allowed(db, u.id, t.id) > 0).length;
-        const done = db.topics.filter(t => this.allowed(db, u.id, t.id) > 0 && this.topicDone(db, u.id, t.id)).length;
+        const r = this.hwStats(db, u, now, 0);
         return {
           name: u.name, login: u.login, pass: u.pass, group: u.group,
-          attempts: String(list.length),
-          progress: asg ? (done + '/' + asg) : '—',
+          hwDone: r.assigned ? (r.submitted + '/' + r.assigned) : '—',
+          hwAvg: r.avg === null ? '—' : r.avg + '/10',
           moves: db.groups.filter(g => g.id !== u.groupId).map(g => ({ label: '→ ' + g.title, on: () => this.moveStudent(u.id, g.id) })),
           open: () => this.setState({ screen: 'student', viewStudent: u.id, backTo: 'pupils' }),
           del: () => this.delUser(u.id)
@@ -3642,76 +2011,24 @@ class Component extends DCLogic {
     // ── ученик глазами учителя
     const sv = db.users.filter(u => u.id === st.viewStudent)[0];
     if (sv) {
-      const list = this.studentAttempts(db, sv.id);
-      const pm = this.topicPct(db, sv.id);
+      const r = this.hwStats(db, sv, now, 0);
+      const byTopic = {};
+      r.marks.forEach(({ m, h }) => (h.topicIds || []).forEach(tid => { const b = byTopic[tid] || (byTopic[tid] = { sum: 0, n: 0 }); b.sum += m; b.n++; }));
       out.sv = {
         name: sv.name, group: sv.group,
-        stats: 'попыток ' + list.length + ' · средний ' + (list.length ? Math.round(list.reduce((s, a) => s + a.pct, 0) / list.length) : 0) + '% · последний ' + (list[0] ? list[0].pct : 0) + '%',
-        back: () => this.setState({ screen: st.backTo === 'pupils' ? 'pupils' : (st.backTo === 'heat' ? 'heat' : 'klass'), viewStudent: null }),
-        backLabel: st.backTo === 'pupils' ? '← Ученики' : (st.backTo === 'heat' ? '← Статистика' : '← Класс'),
-        attempts: list.map(a => ({
-          pct: a.pct, score: a.raw + '/' + a.max, status: a.passed ? 'Сдал' : 'Не сдал',
-          tagCls: a.passed ? 'tag-neutral' : 'tag-accent',
-          bd: a.passed ? 'var(--color-divider)' : 'var(--color-accent)',
-          delta: a.delta === null ? 'первая' : ((a.delta > 0 ? '+' : '') + a.delta + ' п.п.'),
-          meta: this.fmtDate(a.finishedAt) + ' · ' + a.topicIds.length + ' тем · ' + this.fmtTime(a.durationSec) + (a.flags.length ? ' · ' + a.flags.join(', ') : ''),
-          open: () => this.setState({ screen: 'attempt', viewAttempt: a.id, backTo: 'student' })
-        })),
-        hwStats: (() => { const r = this.hwStats(db, sv, now, 0); return r.total ? ('выполнено ' + (r.donePct === null ? '—' : r.donePct + '%') + ' · вовремя ' + (r.onTimePct === null ? '—' : r.onTimePct + '%') + ' · средняя ' + (r.avg === null ? '—' : r.avg + '/10') + ' · пропусков ' + r.missed) : 'ДЗ этому ученику пока не задавали'; })(),
-        hw: this.hwStats(db, sv, now, 0).rows.slice().reverse().map(h => {
+        hwStats: r.total ? ('выполнено ' + (r.donePct === null ? '—' : r.donePct + '%') + ' · вовремя ' + (r.onTimePct === null ? '—' : r.onTimePct + '%') + ' · средняя ' + (r.avg === null ? '—' : r.avg + '/10') + ' · пропусков ' + r.missed) : 'ДЗ этому ученику пока не задавали',
+        back: () => this.setState({ screen: st.backTo === 'hwboard' ? 'hwboard' : 'pupils', viewStudent: null }),
+        backLabel: st.backTo === 'hwboard' ? '← Пульт ДЗ' : '← Ученики',
+        hw: r.rows.slice().reverse().map(h => {
           const s = this.hwStatus(db, h, sv.id, now), m = this.hwMeta(s), mk = this.hwMark(db, h, sv.id, now);
           return { title: h.title, meta: 'срок ' + this.fmtDay(this.dueOf(db, h, sv.id)) + ' · ' + m.label, mark: mk === null ? '—' : String(mk), markBg: this.markBg(mk), markFg: this.markFg(mk), open: () => this.hwOpenCheck(h.id, sv.id, 'student') };
         }),
-        weak: db.topics.map(t => {
-          const p = pm[t.id];
-          return { title: String(t.no).padStart(2, '0') + ' · ' + t.title.split(':')[0], pct: p === undefined ? '—' : p + '%', pctW: p === undefined ? 0 : p, barBg: p === undefined ? 'transparent' : this.barFor(p) };
-        }).sort((a, b) => a.pctW - b.pctW)
-      };
-    }
-
-    // ── разбор попытки
-    const av = db.attempts.filter(a => a.id === st.viewAttempt)[0];
-    if (av) {
-      const stu = db.users.filter(u => u.id === av.studentId)[0] || { name: '—', group: '' };
-      out.av = {
-        name: stu.name,
-        proofLabel: this.proofMeta(av).label, proofTag: this.proofMeta(av).cls,
-        proofs: (av.proofs || []).map(p => ({ src: p })),
-        hasProofs: !!(av.proofs && av.proofs.length),
-        shots: (av.items || []).filter(i => i.photo).map(i => ({ src: i.photo })),
-        hasShots: (av.items || []).some(i => i.photo),
-        proofNote: (av.proofs || []).length ? 'Если по фото не видно решения — отклони: ученику автоматически откроется ещё одна попытка по темам этой работы.' : 'Ученик не приложил фото решения. Отклонение всё равно откроет ему ещё попытку.',
-        accept: () => this.judgeProof(av.id, true),
-        reject: () => this.judgeProof(av.id, false),
-        meta: stu.group + ' · ' + this.fmtDate(av.finishedAt) + ' · ' + this.fmtTime(av.durationSec) + ' · ' + (av.source === 'online' ? 'онлайн' : 'фото') + (av.flags.length ? ' · ' + av.flags.join(', ') : ''),
-        score: av.raw + '/' + av.max, pct: av.pct,
-        status: av.passed ? 'Сдал' : 'Не сдал', tagCls: av.passed ? 'tag-neutral' : 'tag-accent',
-        bg: av.passed ? 'var(--color-neutral-100)' : 'var(--color-accent-100)',
-        bd: av.passed ? 'var(--color-divider)' : 'var(--color-accent)',
-        fg: av.passed ? 'var(--color-text)' : 'var(--color-accent-700)',
-        back: () => this.setState({ screen: st.backTo === 'student' ? 'student' : 'klass', viewAttempt: null }),
-        items: av.items.map((i, n) => {
-          const q = qm[i.qid];
-          if (!q) return { no: '№' + (n + 1), topicTitle: 'вопрос удалён из банка', text: '—', scoreLabel: '', scoreFg: 'var(--color-text)', opts: [], photo: this.PX, hasPhoto: false };
-          const ok = i.given === q.correct;
-          return {
-            no: '№' + (n + 1),
-            topicTitle: String((tm[q.topicId] || {}).no).padStart(2, '0') + ' · ' + ((tm[q.topicId] || {}).title || '').split(':')[0],
-            text: q.text,
-            scoreLabel: ok ? '1 балл' : '0 баллов',
-            scoreFg: ok ? 'var(--color-text)' : 'var(--color-accent)',
-            opts: q.options.map((o, oi) => {
-              const isC = oi === q.correct, isG = oi === i.given;
-              return {
-                letter: 'ABCDE'[oi], text: o,
-                bg: isC ? 'var(--color-neutral-200)' : (isG ? 'var(--color-accent-100)' : 'transparent'),
-                fg: isG && !isC ? 'var(--color-accent-900)' : 'var(--color-text)',
-                mark: isC && isG ? 'выбрал · верно' : (isC ? 'верно' : (isG ? 'выбрал' : ''))
-              };
-            }),
-            photo: i.photo || this.PX, hasPhoto: !!i.photo
-          };
-        })
+        empty: r.rows.length ? '' : 'Опубликованных ДЗ для этого ученика пока нет.',
+        topics: Object.keys(byTopic).map(tid => {
+          const a = Math.round((byTopic[tid].sum / byTopic[tid].n) * 10) / 10;
+          return { title: String((tm[tid] || {}).no || '').padStart(2, '0') + ' · ' + String((tm[tid] || {}).title || '').split(':')[0], avg: a + '/10', w: Math.round(a * 10), bar: this.barFor(a * 10) };
+        }).sort((a, b) => a.w - b.w),
+        topicsEmpty: Object.keys(byTopic).length ? '' : 'Оценок по темам пока нет'
       };
     }
 
@@ -3838,7 +2155,6 @@ class Component extends DCLogic {
       const r = this.hwStats(db, ps, now, since);
       const byTopic = {};
       r.marks.forEach(({ m, h }) => (h.topicIds || []).forEach(tid => { const b = byTopic[tid] || (byTopic[tid] = { sum: 0, n: 0 }); b.sum += m; b.n++; }));
-      const pmS = this.topicPct(db, ps.id);
       pv = {
         name: ps.name, group: ps.group,
         tiles: [
@@ -3850,13 +2166,10 @@ class Component extends DCLogic {
         trend: r.marks.slice(-6).map(({ m, h }) => ({ label: String(m), bg: this.markBg(m), fg: this.markFg(m), title: h.title })),
         trendEmpty: r.marks.length ? '' : 'Оценок пока нет',
         topics: Object.keys(byTopic).map(tid => {
-          const a = Math.round((byTopic[tid].sum / byTopic[tid].n) * 10) / 10, tp = pmS[tid];
-          const gap = a >= 8 && tp !== undefined && tp <= 40;
+          const a = Math.round((byTopic[tid].sum / byTopic[tid].n) * 10) / 10;
           return {
             title: String((tm[tid] || {}).no || '').padStart(2, '0') + ' · ' + String((tm[tid] || {}).title || '').split(':')[0],
-            avg: a + '/10', w: Math.round(a * 10), bar: this.barFor(a * 10),
-            test: tp === undefined ? 'тест: —' : 'тест: ' + tp + '%',
-            gap: gap ? 'дома ' + a + ', а в тесте ' + tp + '% — проверь, сам ли решает' : '', gapShow: gap ? 'block' : 'none'
+            avg: a + '/10', w: Math.round(a * 10), bar: this.barFor(a * 10)
           };
         }).sort((a, b) => a.w - b.w),
         topicsEmpty: Object.keys(byTopic).length ? '' : 'По темам пока нет оценок',
@@ -3864,7 +2177,7 @@ class Component extends DCLogic {
           const s = this.hwStatus(db, h, ps.id, now), mk = this.hwMark(db, h, ps.id, now);
           return { title: h.title, meta: this.fmtDay(this.dueOf(db, h, ps.id)) + ' · ' + this.hwMeta(s).label, mark: mk === null ? '—' : String(mk), markBg: this.markBg(mk), markFg: this.markFg(mk), open: () => this.hwOpenCheck(h.id, ps.id, 'hwboard') };
         }),
-        tests: () => this.setState({ screen: 'student', viewStudent: ps.id, backTo: 'heat' }),
+        card: () => this.setState({ screen: 'student', viewStudent: ps.id, backTo: 'hwboard' }),
         close: () => this.setState({ hb: { ...st.hb, sid: null } })
       };
     }
@@ -3938,76 +2251,30 @@ class Component extends DCLogic {
       };
     }
 
-    // ── банк
-    const bTid = st.bankTopic || (db.topics[0] || {}).id;
-    const bT = tm[bTid];
-    const bQs = db.questions.filter(q => q.topicId === bTid);
-    out.bk = {
-      stats: db.topics.length + ' тем · ' + db.questions.length + ' вопросов · 5 вариантов, один верный',
-      topics: db.topics.map(t => {
-        const a = t.id === bTid;
-        return {
-          no: String(t.no).padStart(2, '0'), title: t.title, count: db.questions.filter(q => q.topicId === t.id).length,
-          bg: a ? 'var(--color-neutral-200)' : 'transparent', fg: 'var(--color-text)', mark: a ? 'var(--color-accent)' : 'transparent',
-          on: () => this.setState({ bankTopic: t.id, form: this.emptyForm(), pasteMsg: '' })
-        };
+    // ── темы
+    out.tp = {
+      stats: db.topics.length + ' тем · ДЗ ' + this.hwList(db).length,
+      rows: db.topics.slice().sort((a, b) => a.no - b.no).map(t => {
+        const n = this.hwList(db).filter(h => (h.topicIds || []).indexOf(t.id) >= 0).length;
+        return { no: String(t.no).padStart(2, '0'), title: t.title, count: 'ДЗ: ' + n, delShow: n ? 'none' : 'inline-flex', del: () => this.delTopic(t.id) };
       }),
       newTopic: st.newTopic,
       onNewTopic: e => this.setState({ newTopic: e.target.value }),
-      addTopic: () => this.addTopic(),
-      curTitle: bT ? (String(bT.no).padStart(2, '0') + ' · ' + bT.title) : 'Тема не выбрана',
-      curCount: bQs.length + ' вопросов',
-      form: {
-        text: st.form.text,
-        onText: e => this.setState({ form: { ...st.form, text: e.target.value, err: '' } }),
-        opts: st.form.opts.map((v, i) => ({
-          letter: 'ABCDE'[i], value: v, ph: 'Вариант ' + 'ABCDE'[i],
-          dotBd: st.form.correct === i ? 'var(--color-accent)' : 'var(--color-divider)',
-          dotBg: st.form.correct === i ? 'var(--color-accent)' : 'transparent',
-          setCorrect: () => this.setState({ form: { ...st.form, correct: i } }),
-          on: e => { const opts = st.form.opts.slice(); opts[i] = e.target.value; this.setState({ form: { ...st.form, opts, err: '' } }); }
-        })),
-        photoLabel: st.form.photo ? 'Заменить фото' : 'Фото к вопросу',
-        photo: st.form.photo || this.PX, hasPhoto: !!st.form.photo,
-        onPhoto: e => this.pickPhoto(e, url => this.setState({ form: { ...this.state.form, photo: url } }), 'questions'),
-        err: st.form.err,
-        save: () => this.saveQuestion()
-      },
-      paste: st.paste, pasteMsg: st.pasteMsg,
-      onPaste: e => this.setState({ paste: e.target.value, pasteMsg: '' }),
-      parse: () => this.parsePaste(false),
-      commit: () => this.parsePaste(true),
-      questions: bQs.map((q, n) => ({
-        no: '№' + String(n + 1).padStart(2, '0'), text: q.text,
-        opts: q.options.map((o, oi) => ({
-          letter: 'ABCDE'[oi], text: o,
-          bg: oi === q.correct ? 'var(--color-neutral-200)' : 'transparent',
-          fg: 'var(--color-text)', fw: oi === q.correct ? '700' : '400'
-        })),
-        photo: q.photo || this.PX, hasPhoto: !!q.photo,
-        del: () => this.delQuestion(q.id)
-      }))
+      addTopic: () => this.addTopic()
     };
 
     // ── данные
     out.dt = {
       sql: this.sqlCore(), copyLabel: st.copied ? 'Скопировано' : 'Копировать', copy: () => this.copySql(),
-      threshold: th,
-      onThreshold: e => {
-        const v = Math.max(1, Math.min(100, Number(e.target.value) || 70));
-        this.patch(db2 => { db2.settings.passThreshold = v; db2.settings.touched = true; });
-      },
       counts: [
         { label: 'в облаке', value: st.cloud.status === 'ok' ? 'да' : (this.cloudOn() ? '…' : 'нет') },
         { label: 'темы', value: db.topics.length },
-        { label: 'вопросы', value: db.questions.length },
         { label: 'ученики', value: allStudents.length },
-        { label: 'попытки', value: db.attempts.length },
         { label: 'ДЗ', value: this.hwList(db).length },
         { label: 'сдач ДЗ', value: (db.hwSubmissions || []).filter(x => !x.archived).length },
-        { label: 'фото в ответах', value: db.attempts.reduce((s, a) => s + a.items.filter(i => i.photo).length, 0) }
+        { label: 'файлов в сдачах', value: (db.hwSubmissions || []).filter(x => !x.archived).reduce((n, x) => n + (x.files || []).length, 0) }
       ],
-      reset: () => { const fresh = this.migrate(this.seed()); this.save(fresh); this.setState({ db: fresh, viewAttempt: null, viewStudent: null, bankTopic: fresh.topics[0].id, form: this.emptyForm() }); this.toast('Демо-данные восстановлены'); }
+      reset: () => { const fresh = this.migrate(this.seed()); this.save(fresh); this.setState({ db: fresh, viewStudent: null, hd: { hwId: null, files: [], busy: 0 } }); this.toast('Демо-данные восстановлены'); }
     };
 
     return out;
