@@ -6,9 +6,24 @@
 - `deploy/` — рабочий контур: Cloudflare Pages + Neon + R2. Инструкция — `deploy/README.md`.
 - `DZHUB — архитектура v5 + ТЗ-дельта.md` — актуальная архитектура и план этапов A–D.
 
+## Сервер
+
+Основная площадка — **Vercel** (проект `dzhub`, https://dzhub.vercel.app):
+
+- `api/index.mjs` — функция, принимает все `/api/*` (переписывает `vercel.json`).
+- `server/core.mjs` — вся логика сервера (общая с запасным Cloudflare-воркером `deploy/public/_worker.js`).
+- `server/blob.mjs` — фото и видео в Vercel Blob; видео браузер грузит прямо в хранилище (тело функции ограничено 4,5 МБ).
+- База — Neon Postgres из интеграции Vercel (`DATABASE_URL`). Таблицы создаются сами при первом запросе из `deploy/schema.sql`.
+- Переменные проекта: `DATABASE_URL` (Neon), `BLOB_READ_WRITE_TOKEN` (Blob), `SESSION_SECRET`.
+
+Первый запуск: на странице входа появится форма «Первый запуск» — создай администратора (он же учитель).
+Учеников удобнее заводить на вкладке «Ученики» → «Добавить списком»: строка «8A:», ниже имена; логины и пароли создаются сами, список можно скачать CSV.
+
+Без базы (или локально) приложение работает в демо-режиме на данных браузера.
+
 ## Автодеплой
 
-- **Cloudflare Pages** (`.github/workflows/cloudflare.yml`) — на каждый push в `main`. Нужны секреты репозитория `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; с `DATABASE_URL` схема Neon обновляется сама.
-- **Vercel** (`vercel.json`) — проект связан с репозиторием, каждый push в `main` публикуется сам. Сейчас это фронтенд без сервера: приложение работает в локальном режиме на демо-данных (сервер написан под Cloudflare Workers).
+- **Cloudflare Pages** (запасная площадка, `.github/workflows/cloudflare.yml`) — на каждый push в `main`. Нужны секреты репозитория `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; с `DATABASE_URL` схема Neon обновляется сама.
+- **Vercel** — проект связан с репозиторием, каждый push в `main` публикуется сам (фронтенд + функции).
 
 Демо: https://dzhub.vercel.app — доступы (локальный режим, пароль `1234`): `ustaz` — учитель, `aigerim`, `timur`, `madina`, `damir`, `nurzhan` — ученики, `admin` — владелец.

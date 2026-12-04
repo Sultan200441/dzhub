@@ -1,0 +1,11 @@
+{
+  "name": "dzhub",
+  "private": true,
+  "version": "6.0.0",
+  "description": "DZHUB — домашние задания: сервер на Vercel Functions, база Neon, файлы Vercel Blob",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.1",
+    "@vercel/blob": "^1.0.0"
+  }
+}
