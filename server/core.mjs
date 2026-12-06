@@ -166,7 +166,7 @@ async function setup(request, env, sql) {
   await sql`insert into center_settings (center_id) values (${center}) on conflict do nothing`;
   const hash = await hashPass(pass);
   await sql`insert into app_users (id, center_id, role, login, full_name, password_hash)
-             values ('u_adm', ${center}, 'owner', ${login}, ${String(b.name || 'Администратор')}, ${hash})`;
+             values (${'u_' + rndHex(6)}, ${center}, 'owner', ${login}, ${String(b.name || 'Администратор')}, ${hash})`;
   return ok({ ok: true });
 }
 
@@ -188,6 +188,11 @@ async function setPassword(request, env, sql, me) {
   const b = await request.json();
   const target = String(b.userId || me.sub);
   if (target !== me.sub && !isStaff(me)) return bad('Нельзя менять чужой пароль', 403);
+  if (target !== me.sub && me.role !== 'owner') {
+    // учитель сбрасывает пароли только ученикам; владельцу и учителям — только владелец
+    const t = await sql`select role from app_users where id = ${target} and center_id = ${CENTER(env)}`;
+    if (!t[0] || t[0].role !== 'student') return bad('Пароль учителя или владельца меняет только владелец', 403);
+  }
   if (String(b.pass || '').length < 4) return bad('Пароль от 4 символов');
   const hash = await hashPass(String(b.pass));
   await sql`update app_users set password_hash = ${hash} where id = ${target} and center_id = ${CENTER(env)}`;
@@ -239,7 +244,7 @@ async function bootstrap(env, sql, me) {
       id: q.id, topicId: q.topic_id, text: q.text, options: q.options,
       correct: q.correct_index, photo: q.photo_url || null, source: q.source
     })),
-    users: users.map(u => ({
+    users: users.filter(u => staff || u.id === me.sub).map(u => ({
       id: u.id, role: u.role, login: u.login, name: u.full_name,
       groupId: u.group_id, group: u.group_title || '—'
     })),
@@ -272,31 +277,46 @@ async function putBank(request, env, sql, me) {
   await sql`insert into centers (id, title) values (${center}, 'DZHUB') on conflict do nothing`;
 
   if (Array.isArray(b.groups)) {
+    // сначала удалить лишние, потом вставить — иначе пересозданный «8A» с новым id упирается в unique(title)
+    const keep = b.groups.map(g => g.id);
+    await sql`delete from groups where center_id = ${center} and not (id = any(${keep}))`;
     for (const g of b.groups) {
       await sql`insert into groups (id, center_id, title) values (${g.id}, ${center}, ${g.title})
                  on conflict (id) do update set title = excluded.title`;
     }
-    const keep = b.groups.map(g => g.id);
-    await sql`delete from groups where center_id = ${center} and not (id = any(${keep}))`;
   }
 
+  const skipped = [];
   if (Array.isArray(b.users)) {
+    const keep = b.users.map(u => u.id);
+    // владельца и самого себя синком не отключить
+    await sql`update app_users set active = false
+               where center_id = ${center} and role <> 'owner' and id <> ${me.sub} and not (id = any(${keep}))`;
+    // логин удалённого (неактивного) аккаунта освобождаем, чтобы его можно было выдать заново
+    const logins = b.users.map(u => String(u.login || '').toLowerCase());
+    await sql`update app_users set login = login || '~' || id
+               where center_id = ${center} and not active and login = any(${logins}) and not (id = any(${keep}))`;
+    const roleOf = {};
+    (await sql`select id, role from app_users where center_id = ${center}`).forEach(r => { roleOf[r.id] = r.role; });
+    // Пароль задаётся только при создании аккаунта; смена — отдельно, через /password.
+    // Синк списка людей пароли не трогает (раньше старый пароль из браузера затирал новый).
     for (const u of b.users) {
-      const hash = u.pass ? await hashPass(String(u.pass)) : null;
-      if (hash) {
-        await sql`insert into app_users (id, center_id, role, login, full_name, group_id, password_hash, active)
-                   values (${u.id}, ${center}, ${u.role}, ${String(u.login).toLowerCase()}, ${u.name}, ${u.groupId || null}, ${hash}, true)
-                   on conflict (id) do update set role = excluded.role, login = excluded.login,
-                     full_name = excluded.full_name, group_id = excluded.group_id,
-                     password_hash = excluded.password_hash, active = true`;
-      } else {
-        await sql`update app_users set role = ${u.role}, login = ${String(u.login).toLowerCase()},
-                   full_name = ${u.name}, group_id = ${u.groupId || null}, active = true
-                   where id = ${u.id} and center_id = ${center}`;
+      const login = String(u.login || '').toLowerCase();
+      try {
+        if (roleOf[u.id]) {
+          if (roleOf[u.id] === 'owner' && me.role !== 'owner') continue;      // учитель не правит владельца
+          const role = roleOf[u.id] === 'owner' ? 'owner' : (u.role === 'owner' ? roleOf[u.id] : u.role);
+          await sql`update app_users set role = ${role}, login = ${login}, full_name = ${u.name},
+                     group_id = ${u.groupId || null}, active = true
+                     where id = ${u.id} and center_id = ${center}`;
+        } else if (u.pass && u.role !== 'owner') {
+          await sql`insert into app_users (id, center_id, role, login, full_name, group_id, password_hash, active)
+                     values (${u.id}, ${center}, ${u.role}, ${login}, ${u.name}, ${u.groupId || null}, ${await hashPass(String(u.pass))}, true)`;
+        }
+      } catch (e) {
+        skipped.push(login);                                   // занятый логин не ломает весь синк
       }
     }
-    const keep = b.users.map(u => u.id);
-    await sql`update app_users set active = false where center_id = ${center} and not (id = any(${keep}))`;
   }
 
   if (Array.isArray(b.topics)) {
@@ -337,7 +357,7 @@ async function putBank(request, env, sql, me) {
                topics: (b.topics || []).length, questions: (b.questions || []).length, users: (b.users || []).length
              })})`;
 
-  return ok({ ok: true });
+  return ok({ ok: true, skipped });
 }
 
 // ─────────────────────────────────── попытки (балл считает сервер)

@@ -92,6 +92,7 @@
         <span style="white-space: nowrap;" class="tag tag-neutral">{{ me.roleLabel }}</span>
         <span style="font-size: 14px; font-weight: 600;">{{ me.name }}</span>
         <span style="font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 55%, transparent);">{{ me.group }}</span>
+        <button class="btn btn-ghost" type="button" style="font-size: 13px; min-height: 32px; padding: 4px 12px;" onClick="{{ changePass }}">Пароль</button>
         <button class="btn btn-secondary" type="button" style="font-size: 13px; min-height: 32px; padding: 4px 12px;" onClick="{{ logout }}">Выйти</button>
       </div>
     </header>
@@ -644,6 +645,9 @@ npx wrangler pages deploy public
               <div style="display: grid; gap: 8px;">
                 <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Шаг 1 · темы</span>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <sc-if value="{{ hw.noTopics }}" hint-placeholder-val="{{ false }}">
+                    <button class="btn btn-ghost" type="button" style="font-size: 13px; min-height: 30px; padding: 4px 10px;" onClick="{{ hw.goThemes }}">Тем пока нет — добавить во вкладке «Темы» →</button>
+                  </sc-if>
                   <sc-for list="{{ hw.topics }}" as="t" hint-placeholder-count="6">
                     <button type="button" onClick="{{ t.on }}" title="{{ t.title }}" style="cursor: pointer; font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700; padding: 7px 11px; border: 2px solid {{ t.bd }}; background: {{ t.bg }}; color: {{ t.fg }};">{{ t.no }} {{ t.mark }}</button>
                   </sc-for>
@@ -686,8 +690,8 @@ npx wrangler pages deploy public
                   <div class="field"><label>Сдать до</label><input class="input" type="datetime-local" value="{{ hw.due }}" onChange="{{ hw.onDue }}" /></div>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 28px; padding: 2px 8px;" onClick="{{ hw.pubTomorrow }}">Завтра 08:00 → послезавтра 08:00</button>
-                  <button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 28px; padding: 2px 8px;" onClick="{{ hw.pubNow }}">Опубликовать сразу</button>
+                  <button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 28px; padding: 2px 8px;" onClick="{{ hw.pubTomorrow }}">Заранее: увидят завтра в 08:00</button>
+                  <button class="btn btn-ghost" type="button" style="font-size: 12.5px; min-height: 28px; padding: 2px 8px;" onClick="{{ hw.pubNow }}">Сразу, сдать до завтра 08:00</button>
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                   <span style="font-size: 12px; margin-right: 4px;">Окно просрочки</span>
@@ -700,7 +704,7 @@ npx wrangler pages deploy public
                 <span style="font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; line-height: 1.5;">{{ hw.summary }}</span>
                 <span style="min-height: 18px; font-size: 13px; font-weight: 600; color: var(--color-accent-700);">{{ hw.err }}</span>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                  <button class="btn btn-primary" type="button" style="white-space: nowrap;" onClick="{{ hw.save }}">Запланировать</button>
+                  <button class="btn btn-primary" type="button" style="white-space: nowrap;" onClick="{{ hw.save }}">{{ hw.saveLabel }}</button>
                   <button class="btn btn-secondary" type="button" style="white-space: nowrap;" onClick="{{ hw.draft }}">Сохранить черновик</button>
                   <button class="btn btn-ghost" type="button" style="display: {{ hw.cancelShow }}; white-space: nowrap;" onClick="{{ hw.reset }}">Отменить правку</button>
                 </div>
@@ -978,10 +982,20 @@ class Component extends DCLogic {
   boot() {
     let db = null;
     try { const raw = localStorage.getItem('centr.mvp.v4'); if (raw) db = JSON.parse(raw); } catch (e) {}
-    if (!db || !db.topics || !db.topics.length) db = this.seed();
-    db = this.migrate(db);
+    let keys = null;
+    try { keys = JSON.parse(localStorage.getItem('centr.api.v1') || 'null'); } catch (e) {}
+    const cloudSession = !!(keys && keys.token && keys.user);
+    if (!db || !Array.isArray(db.users) || !db.users.length) db = this.seed();
+    db = this.migrate(db, cloudSession);
+    // после обновления страницы остаёмся в аккаунте: в рабочем режиме — по токену, в демо — по id
+    let me = null;
+    if (cloudSession) me = keys.user;
+    else {
+      let mid = null; try { mid = localStorage.getItem('dzhub.me'); } catch (e) {}
+      me = mid ? (db.users.filter(u => u.id === mid)[0] || null) : null;
+    }
     return {
-      db, me: null, screen: 'login',
+      db, me, screen: me ? this.startScreen(me) : 'login',
       lg: { u: '', p: '', err: '' },
       viewStudent: null, backTo: 'pupils', newTopic: '',
       bulk: { text: '', msg: '' }, creds: null,
@@ -994,8 +1008,8 @@ class Component extends DCLogic {
     };
   }
 
-  migrate(db) {
-    if (!db.users.some(u => u.role === 'owner')) db.users.unshift({ id: 'u_adm', login: 'admin', pass: '1234', role: 'owner', name: 'Администратор', group: '—' });
+  migrate(db, cloud) {
+    if (!cloud && !db.users.some(u => u.role === 'owner')) db.users.unshift({ id: 'u_adm', login: 'admin', pass: '1234', role: 'owner', name: 'Администратор', group: '—' });
     if (!db.groups) db.groups = [];
     if (!db.groups.length) {
       // классы восстанавливаем только из учеников; пустой центр остаётся без классов
@@ -1053,8 +1067,41 @@ class Component extends DCLogic {
   apiBase() { return String(this.state.cloud.base || '/api').replace(/\/+$/, '') || '/api'; }
   cloudOn() { const c = this.state.cloud; return !!(c && c.token && c.server); }
   cloudSet(p) { this.setState({ cloud: { ...this.state.cloud, ...p } }); }
-  saveKeys() {
-    try { localStorage.setItem(this.CKEY, JSON.stringify({ base: this.apiBase(), token: this.state.cloud.token || '' })); } catch (e) {}
+  saveKeys(user) {
+    try {
+      const u = user !== undefined ? user : this.state.me;
+      localStorage.setItem(this.CKEY, JSON.stringify({ base: this.apiBase(), token: this.state.cloud.token || '', user: (this.state.cloud.token && u) ? { id: u.id, role: u.role, login: u.login, name: u.name, groupId: u.groupId || null, group: u.group || '—', pass: '' } : null }));
+    } catch (e) {}
+  }
+  // экран после входа: последняя открытая вкладка, если она подходит роли
+  startScreen(user) {
+    const teacherTabs = ['hwboard', 'hw', 'pupils', 'themes'].concat(user.role === 'owner' ? ['people', 'sys'] : []);
+    let last = null; try { last = localStorage.getItem('dzhub.screen'); } catch (e) {}
+    if (user.role === 'student') return 'hwlist';
+    return teacherTabs.indexOf(last) >= 0 ? last : 'hwboard';
+  }
+  goTab(k) {
+    try { localStorage.setItem('dzhub.screen', k); } catch (e) {}
+    this.setState({ screen: k });
+  }
+  logout() {
+    // выход по-настоящему: токен и запомненный аккаунт стираются
+    try { localStorage.removeItem('dzhub.me'); localStorage.removeItem('dzhub.screen'); } catch (e) {}
+    const c = this.state.cloud;
+    this.setState({ me: null, screen: 'login', viewStudent: null, creds: null, cloud: { ...c, token: '', status: c.server ? 'idle' : 'off' } }, () => {
+      try { localStorage.setItem(this.CKEY, JSON.stringify({ base: this.apiBase(), token: '', user: null })); } catch (e) {}
+    });
+  }
+  async changeMyPass() {
+    const me = this.state.me; if (!me) return;
+    const p = window.prompt('Новый пароль (от 6 символов):');
+    if (p === null) return;
+    if (String(p).length < 6) { this.toast('Пароль слишком короткий — нужно от 6 символов'); return; }
+    if (this.cloudOn()) {
+      try { await this.apiReq('/password', { method: 'POST', body: JSON.stringify({ pass: String(p) }) }); }
+      catch (e) { this.toast('Пароль не сменился: ' + String(e.message || e).slice(0, 80)); return; }
+    } else this.patch(d => { d.users.forEach(u => { if (u.id === me.id) u.pass = String(p); }); });
+    this.toast('Пароль изменён');
   }
 
   async apiReq(path, opts) {
@@ -1064,6 +1111,7 @@ class Component extends DCLogic {
     const r = await fetch(this.apiBase() + path, { method: o.method || 'GET', headers: h, body: o.body });
     const t = await r.text();
     let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+    if (r.status === 401 && path !== '/login' && this.state.me) { this.logout(); this.toast('Сессия истекла — войди заново'); }
     if (!r.ok) throw new Error((j && j.error) || (r.status + ' ' + t.replace(/\s+/g, ' ').slice(0, 120)));
     return j;
   }
@@ -1126,12 +1174,11 @@ class Component extends DCLogic {
     try {
       const s = await this.apiReq('/bootstrap');
       let db = JSON.parse(JSON.stringify(this.state.db));
-      const oldPass = {}; (this.state.db.users || []).forEach(u => { oldPass[u.id] = u.pass; });
       // база — единственный источник правды: демо-классы и демо-темы из браузера в рабочий центр не попадают
       if (Array.isArray(s.topics)) db.topics = s.topics;
       if (Array.isArray(s.questions)) db.questions = s.questions;
       if (Array.isArray(s.groups)) db.groups = s.groups;
-      if (s.users && s.users.length) db.users = s.users.map(u => ({ ...u, pass: oldPass[u.id] || '' }));
+      if (s.users && s.users.length) db.users = s.users.map(u => ({ ...u, pass: '' }));
       if (s.settings && Object.keys(s.settings).length) db.settings = { ...db.settings, ...s.settings };
       if (s.tasks && (s.tasks.all || s.tasks.byStudent)) db.tasks = { all: s.tasks.all || {}, byStudent: s.tasks.byStudent || {} };
       if (Array.isArray(s.attempts)) db.attempts = s.attempts;
@@ -1144,13 +1191,13 @@ class Component extends DCLogic {
         this._hwJson = JSON.stringify(this.hwCore(db));
         this._hwSubJson = {}; db.hwSubmissions.forEach(x => { this._hwSubJson[x.id] = JSON.stringify(x); });
       }
-      db = this.migrate(db);
+      db = this.migrate(db, true);
       this._stateJson = JSON.stringify(this.bankPayload(db));
       this.save(db, true);
       const patch = { db, cloud: { ...this.state.cloud, status: 'ok', msg: '', at: Date.now() } };
       if (this.state.me) {
         const fresh = db.users.filter(u => u.id === this.state.me.id)[0];
-        if (fresh) patch.me = fresh;
+        if (fresh) { patch.me = fresh; this.saveKeys(fresh); }
       }
       this.setState(patch);
       if (!silent) this.toast('Из базы: тем ' + db.topics.length + ', ДЗ ' + this.hwList(db).length + ', сдач ' + (db.hwSubmissions || []).filter(x => !x.archived).length);
@@ -1181,11 +1228,13 @@ class Component extends DCLogic {
     this.cloudSet({ status: 'sync' });
     this._pending = false; this._flushing = true;
     try {
+      let bankErr = null;
       if (staff) {
         const sj = JSON.stringify(this.bankPayload(db));
-        if (force || sj !== this._stateJson) {
-          await this.apiReq('/bank', { method: 'PUT', body: sj });
+        if (force || (typeof this._stateJson === 'string' && sj !== this._stateJson)) try {
+          const rb = await this.apiReq('/bank', { method: 'PUT', body: sj });
           this._stateJson = sj;
+          if (rb && rb.skipped && rb.skipped.length) this.toast('Логин уже занят, аккаунт не создан: ' + rb.skipped.join(', '));
           // пароль ушёл в базу хешем — в браузере его больше не держим
           if ((this.state.db.users || []).some(u => u.pass)) {
             const d2 = JSON.parse(JSON.stringify(this.state.db));
@@ -1194,7 +1243,7 @@ class Component extends DCLogic {
             this.save(d2, true);
             this.setState({ db: d2 });
           }
-        }
+        } catch (e) { bankErr = e; }
         // ДЗ пишем только после первого чтения из базы: иначе пустой локальный список заархивирует задания на сервере
         const core = this.hwCore(db), cj = JSON.stringify(core);
         const subs = (db.hwSubmissions || []).filter(x => !x.demo && JSON.stringify(x) !== this._hwSubJson[x.id]);
@@ -1203,6 +1252,7 @@ class Component extends DCLogic {
           await this.apiReq('/hw', { method: 'PUT', body: JSON.stringify({ ...core, hwSubmissions: subs }) });
           this._hwJson = cj; subs.forEach(x => { this._hwSubJson[x.id] = JSON.stringify(x); });
         }
+        if (bankErr) throw bankErr;
       }
       this.cloudSet({ status: 'ok', msg: '', at: Date.now() });
       if (force) this.toast(staff ? 'Темы, ученики и ДЗ записаны в базу' : 'Нечего записывать — сдача ДЗ уходит в базу сразу');
@@ -1211,7 +1261,7 @@ class Component extends DCLogic {
     } catch (e) {
       this._flushing = false;
       this.cloudSet({ status: 'err', msg: String(e.message || e) });
-      if (force) this.toast('Не записалось: ' + String(e.message || e).slice(0, 90));
+      this.toast('Не сохранилось в базе: ' + String(e.message || e).slice(0, 90));
       return false;
     }
   }
@@ -1425,9 +1475,10 @@ class Component extends DCLogic {
     if (this.state.cloud.server) {
       try {
         const r = await this.apiReq('/login', { method: 'POST', body: JSON.stringify({ login, pass }) });
+        const user = { id: r.user.id, role: r.user.role, login: r.user.login, name: r.user.name, groupId: r.user.groupId || null, group: '—', pass: '' };
         this.setState({ cloud: { ...this.state.cloud, token: r.token, status: 'sync', msg: '' } }, () => {
-          this.saveKeys();
-          this.enter({ id: r.user.id, role: r.user.role, login: r.user.login, name: r.user.name, groupId: r.user.groupId || null, group: '—', pass: '' });
+          this.saveKeys(user);
+          this.enter(user);
           this.cloudPull(true);
         });
       } catch (e) {
@@ -1441,10 +1492,8 @@ class Component extends DCLogic {
   }
 
   enter(user) {
-    this.setState({
-      me: user, lg: { u: '', p: '', err: '' },
-      screen: user.role === 'student' ? 'hwlist' : 'hwboard'
-    });
+    if (!this.state.cloud.token) { try { localStorage.setItem('dzhub.me', user.id); } catch (e) {} }
+    this.setState({ me: user, lg: { u: '', p: '', err: '' }, screen: this.startScreen(user) });
   }
 
   // ─────────────────────────────────────────── фото
@@ -1526,8 +1575,8 @@ class Component extends DCLogic {
   modeLabel(h) { return ({ photo: 'фото', video: 'видео', any: 'фото или видео' }[h.mode] || 'фото') + (h.explainVideo ? ' + видео-объяснение' : ''); }
 
   emptyHwForm() {
-    const t = new Date(this.nowMs()); t.setDate(t.getDate() + 1); t.setHours(8, 0, 0, 0);
-    const d = new Date(t.getTime()); d.setDate(d.getDate() + 1);
+    const t = new Date(this.nowMs()); t.setSeconds(0, 0);
+    const d = new Date(t.getTime()); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0);
     return { editId: null, title: '', topics: [], tasks: '', who: 'class', students: [], mode: 'photo', explain: false, publish: this.toInput(t.getTime()), due: this.toInput(d.getTime()), lateH: 0, err: '' };
   }
 
@@ -1640,7 +1689,7 @@ class Component extends DCLogic {
     const err = m => this.setState({ hwf: { ...this.state.hwf, err: m } });
     const title = String(f.title || '').trim();
     if (title.length < 3) return err('Нужно название ДЗ');
-    if (!f.topics.length) return err('Отметь хотя бы одну тему — без темы ДЗ не попадёт в аналитику');
+    if (!f.topics.length) return err(this.state.db.topics.length ? 'Отметь хотя бы одну тему (шаг 1) — без темы ДЗ не попадёт в аналитику' : 'Сначала добавь тему во вкладке «Темы» — ДЗ привязывается к теме');
     const tasks = this.hwParseTasks(f.tasks);
     if (!tasks.length) return err('Добавь хотя бы одну задачу — по одной в строке');
     const pub = this.fromInput(f.publish), due = this.fromInput(f.due);
@@ -1669,7 +1718,8 @@ class Component extends DCLogic {
     });
     const n = this.hwStudents(this.state.db, rec).length;
     this.setState({ hwf: this.emptyHwForm() });
-    this.toast(asDraft ? 'Черновик сохранён — ученики его не видят' : ('ДЗ запланировано · откроется ' + this.fmtDay(pub) + ' · учеников: ' + n));
+    this.toast(asDraft ? 'Черновик сохранён — ученики его не видят'
+      : (pub <= this.nowMs() + 60000 ? ('ДЗ отправлено · ученики уже видят · учеников: ' + n) : ('ДЗ запланировано · ученики увидят ' + this.fmtDay(pub) + ', не раньше · учеников: ' + n)));
   }
   hwEdit(id) {
     const db = this.state.db, h = this.hwById(db, id); if (!h) return;
@@ -2035,10 +2085,11 @@ class Component extends DCLogic {
     const out = {
       ...base,
       me: { name: me.name, roleLabel: isA ? 'Админ' : (isT ? 'Учитель' : 'Ученик'), group: me.group },
-      logout: () => this.setState({ me: null, screen: 'login', viewStudent: null }),
+      logout: () => this.logout(),
+      changePass: () => this.changeMyPass(),
       tabs: tabDefs.map(([k, label]) => {
         const a = groupOf[st.screen] === k;
-        return { label, on: go(k), bg: a ? 'var(--color-neutral-100)' : 'transparent', fg: a ? 'var(--color-text)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)', bd: a ? 'var(--color-accent)' : 'transparent' };
+        return { label, on: () => this.goTab(k), bg: a ? 'var(--color-neutral-100)' : 'transparent', fg: a ? 'var(--color-text)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)', bd: a ? 'var(--color-accent)' : 'transparent' };
       }),
       scr
     };
@@ -2265,6 +2316,7 @@ class Component extends DCLogic {
     out.hw = {
       formTitle: hwf.editId ? 'Изменить ДЗ' : 'Новое ДЗ',
       title: hwf.title, onTitle: e => this.hwFormSet({ title: e.target.value }),
+      noTopics: !db.topics.length, goThemes: () => this.goTab('themes'),
       topics: db.topics.map(t => {
         const on = hwf.topics.indexOf(t.id) >= 0;
         return { no: String(t.no).padStart(2, '0'), title: t.title, mark: on ? '✓' : '', ...this.pill(on), on: () => this.hwFormSet({ topics: on ? hwf.topics.filter(x => x !== t.id) : hwf.topics.concat([t.id]) }) };
@@ -2284,14 +2336,15 @@ class Component extends DCLogic {
       toggleExplain: () => this.hwFormSet({ explain: !hwf.explain }),
       publish: hwf.publish, onPublish: e => this.hwFormSet({ publish: e.target.value }),
       due: hwf.due, onDue: e => this.hwFormSet({ due: e.target.value }),
-      pubNow: () => { const d = new Date(this.nowMs()); d.setSeconds(0, 0); this.hwFormSet({ publish: this.toInput(d.getTime()) }); },
+      pubNow: () => { const d = new Date(this.nowMs()); d.setSeconds(0, 0); const e = new Date(d.getTime()); e.setDate(e.getDate() + 1); e.setHours(8, 0, 0, 0); this.hwFormSet({ publish: this.toInput(d.getTime()), due: this.toInput(e.getTime()) }); },
       pubTomorrow: () => { const d = new Date(this.nowMs()); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); const e = new Date(d.getTime()); e.setDate(e.getDate() + 1); this.hwFormSet({ publish: this.toInput(d.getTime()), due: this.toInput(e.getTime()) }); },
       lates: [[0, 'Нет'], [12, '12 ч'], [24, '1 день'], [72, '3 дня']].map(([v, label]) => ({ label, ...this.pill(Number(hwf.lateH) === v), on: () => this.hwFormSet({ lateH: v }) })),
       summary: (hwPub && hwDue)
-        ? ('Ученики увидят ' + this.fmtDay(hwPub) + ' · сдать до ' + this.fmtDay(hwDue) + ' · ' + this.lateLabel(Number(hwf.lateH)) + ' · кому: ' + hwTargetN + ' уч.')
+        ? ('Ученики увидят ' + (hwPub <= this.nowMs() + 60000 ? 'сразу' : this.fmtDay(hwPub)) + ' · сдать до ' + this.fmtDay(hwDue) + ' · ' + this.lateLabel(Number(hwf.lateH)) + ' · кому: ' + hwTargetN + ' уч.')
         : 'Укажи дату публикации и срок',
       err: hwf.err,
       save: () => this.hwSave(false), draft: () => this.hwSave(true),
+      saveLabel: hwf.editId ? 'Сохранить' : ((hwPub && hwPub > this.nowMs() + 60000) ? 'Запланировать' : 'Отправить ученикам'),
       reset: () => this.setState({ hwf: this.emptyHwForm() }),
       cancelShow: hwf.editId ? 'inline-flex' : 'none',
       rows: hwRows,
@@ -2470,7 +2523,7 @@ class Component extends DCLogic {
         { label: 'сдач ДЗ', value: (db.hwSubmissions || []).filter(x => !x.archived).length },
         { label: 'файлов в сдачах', value: (db.hwSubmissions || []).filter(x => !x.archived).reduce((n, x) => n + (x.files || []).length, 0) }
       ],
-      reset: () => { const fresh = this.migrate(this.seed()); this.save(fresh); this.setState({ db: fresh, viewStudent: null, hd: { hwId: null, files: [], busy: 0 } }); this.toast('Демо-данные восстановлены'); }
+      reset: () => { if (this.cloudOn()) { this.toast('Подключена база: сброс к демо отключён, чтобы не стереть учеников'); return; } const fresh = this.migrate(this.seed()); this.save(fresh); this.setState({ db: fresh, viewStudent: null, hd: { hwId: null, files: [], busy: 0 } }); this.toast('Демо-данные восстановлены'); }
     };
 
     return out;
