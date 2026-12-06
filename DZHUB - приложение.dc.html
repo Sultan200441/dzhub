@@ -459,7 +459,7 @@ npx wrangler pages deploy public
                       <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ u.pass }}</td>
                       <td><span style="white-space: nowrap;" class="tag {{ u.cls }}">{{ u.role }}</span></td>
                       <td style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{ u.group }}</td>
-                      <td><button class="btn btn-ghost" type="button" style="display: {{ u.delShow }}; font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ u.del }}">Удалить</button></td>
+                      <td><button class="btn btn-ghost" type="button" style="display: {{ u.delShow }}; font-size: 12.5px; min-height: 30px; padding: 3px 10px; justify-content: flex-start; text-align: left; white-space: nowrap;" onClick="{{ u.del }}">Удалить</button><button class="btn btn-ghost" type="button" style="display: {{ u.delShow }}; font-size: 12.5px; min-height: 30px; padding: 3px 10px; white-space: nowrap;" onClick="{{ u.reset }}">Новый пароль</button></td>
                     </tr>
                   </sc-for>
                 </tbody>
@@ -2243,7 +2243,8 @@ class Component extends DCLogic {
         role: u.role === 'owner' ? 'Админ' : 'Учитель',
         cls: 'tag-neutral',
         delShow: u.id === me.id ? 'none' : 'inline-flex',
-        del: () => this.delUser(u.id)
+        del: () => this.delUser(u.id),
+        reset: () => this.resetPass(u.id)
       })),
       name: st.nf.name, login: st.nf.login, pass: st.nf.pass, group: '',
       onName: e => this.setState({ nf: { ...st.nf, name: e.target.value } }),
