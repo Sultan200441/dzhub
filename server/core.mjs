@@ -103,6 +103,10 @@ async function ensureSchema(sql, deps) {
   const c = await sql`select exists(select 1 from information_schema.columns
                                      where table_schema = 'public' and table_name = 'homework_submissions' and column_name = 'answers') as ok`;
   if (!c[0].ok) await sql`alter table homework_submissions add column if not exists answers jsonb`;
+  // видео к темам появились позже: таблицу рабочей базе тоже создаёт первый запрос
+  const v = await sql`select to_regclass('public.topic_videos') is not null as ok`;
+  if (!v[0].ok) await sql`create table if not exists topic_videos (
+    topic_id text primary key references topics on delete cascade, url text not null, updated_at timestamptz not null default now())`;
   schemaReady = true;
 }
 
@@ -145,6 +149,7 @@ export async function handleApi(request, env, path, deps) {
     if (path === '/photo'     && method === 'POST') return photoPut(request, deps.files);
     if (path === '/password'  && method === 'POST') return setPassword(request, env, sql, me);
     if (path === '/upload'    && method === 'POST') return uploadRaw(request, deps.files);
+    if (path === '/topic-video' && method === 'PUT') return putTopicVideo(request, env, sql, me);
     if (path === '/hw'        && method === 'PUT')  return putHw(request, env, sql, me);
     const sm = /^\/hw\/([\w-]{3,40})\/submit$/.exec(path);
     if (sm && method === 'POST') return submitHw(request, env, sql, me, sm[1]);
@@ -210,7 +215,7 @@ async function bootstrap(env, sql, me) {
   const staff = isStaff(me);
   const now = Date.now();
 
-  const [topics, questions, users, groups, cfg, atts] = await Promise.all([
+  const [topics, questions, users, groups, cfg, vids, atts] = await Promise.all([
     sql`select id, no, code, title, published from topics
         where center_id = ${center} and archived_at is null order by no`,
     sql`select q.id, q.topic_id, q.text, q.options, q.correct_index, q.photo_url, q.source
@@ -221,6 +226,8 @@ async function bootstrap(env, sql, me) {
         where u.center_id = ${center} and u.active order by u.role, u.full_name`,
     sql`select id, title from groups where center_id = ${center} order by title`,
     sql`select settings, tasks from center_settings where center_id = ${center}`,
+    sql`select v.topic_id, v.url from topic_videos v join topics t on t.id = v.topic_id
+        where t.center_id = ${center} and t.archived_at is null`,
     staff
       ? sql`select * from attempts where center_id = ${center} order by finished_at`
       : sql`select * from attempts where center_id = ${center} and student_id = ${me.sub} order by finished_at`
@@ -244,6 +251,7 @@ async function bootstrap(env, sql, me) {
 
   return ok({
     topics: topics.map(t => ({ id: t.id, no: t.no, code: t.code, title: t.title, published: t.published })),
+    topicVideos: Object.fromEntries(vids.map(v => [v.topic_id, v.url])),
     questions: questions.map(q => ({
       id: q.id, topicId: q.topic_id, text: q.text, options: q.options,
       correct: q.correct_index, photo: q.photo_url || null, source: q.source
@@ -367,6 +375,22 @@ async function putBank(request, env, sql, me) {
              })})`;
 
   return ok({ ok: true, skipped });
+}
+
+// видео к теме: одна ссылка, пустая — убрать. Плеер по ссылке собирает клиент (videoOf)
+async function putTopicVideo(request, env, sql, me) {
+  if (!isStaff(me)) return bad('Видео к темам добавляет только учитель', 403);
+  const b = await request.json();
+  const id = String(b.topicId || ''), url = String(b.url || '').trim();
+  const t = await sql`select 1 from topics where id = ${id} and center_id = ${CENTER(env)} and archived_at is null`;
+  if (!t.length) return bad('Такой темы нет в базе', 404);
+  if (!url) { await sql`delete from topic_videos where topic_id = ${id}`; return ok({ ok: true, url: '' }); }
+  let u = null;
+  try { u = new URL(url); } catch (e) {}
+  if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:') || url.length > 1000) return bad('Нужна ссылка на видео');
+  await sql`insert into topic_videos (topic_id, url, updated_at) values (${id}, ${url}, now())
+             on conflict (topic_id) do update set url = excluded.url, updated_at = now()`;
+  return ok({ ok: true, url });
 }
 
 // ─────────────────────────────────── попытки (балл считает сервер)

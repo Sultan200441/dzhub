@@ -109,7 +109,16 @@
     .dz-hero h1 { font-size: 44px !important; }
     .dz-login-card { margin: 8px 12px 28px !important; padding: 24px 20px !important; justify-self: stretch; width: auto; }
     .dz-bar { margin-left: 10px !important; margin-right: 10px !important; }
+    header.dz-bar { border-radius: 24px !important; }
+    header.dz-bar > div { flex-wrap: wrap; }
     .dz-main { width: calc(100% - 20px) !important; padding: 22px 16px 60px !important; border-radius: 22px; }
+    .dz-two { grid-template-columns: minmax(0, 1fr) !important; }
+    .dz-two > div { grid-template-columns: minmax(0, 1fr); border-right: 0 !important; }
+    .dz-two > div > div { min-width: 0; }
+    .dz-two .input { min-width: 0; max-width: 100%; }
+    .dz-topic { grid-template-columns: max-content minmax(0, 1fr) auto auto !important; gap: 8px !important; }
+    .dz-topic > :nth-child(2) { grid-column: 2 / -1; }
+    .dz-topic > :nth-child(3) { grid-column: 2; }
   }
   /* dz-theme:end */
 </style>
@@ -270,11 +279,30 @@
           </div>
           <div style="border-top: 1px solid var(--color-divider); display: grid;">
             <sc-for list="{{ tp.rows }}" as="t" hint-placeholder-count="6">
-              <div style="display: grid; grid-template-columns: {{ tp.cols }}; gap: 14px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--color-divider);">
+              <div style="border-bottom: 1px solid var(--color-divider);">
+              <div class="dz-topic" style="display: grid; grid-template-columns: {{ tp.cols }}; gap: 14px; align-items: center; padding: 12px 4px;">
                 <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--color-accent-700);">{{ t.no }}</span>
                 <span style="font-size: 14.5px; line-height: 1.35;">{{ t.title }}</span>
                 <span style="font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: color-mix(in srgb, var(--color-text) 62%, transparent); white-space: nowrap;">{{ t.count }}</span>
+                <button class="btn {{ t.vidCls }}" type="button" style="font-size: 12.5px; min-height: 28px; padding: 2px 12px; white-space: nowrap;" onClick="{{ t.vidToggle }}">{{ t.vidLabel }}</button>
                 <button class="btn btn-ghost" type="button" style="display: {{ t.delShow }}; font-size: 12.5px; min-height: 28px; padding: 2px 8px;" onClick="{{ t.del }}">Удалить</button>
+              </div>
+              <sc-if value="{{ t.vidOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; gap: 12px; padding: 4px 4px 20px; max-width: 720px;">
+                  <div class="field"><label>Ссылка на видео</label><input class="input" type="url" value="{{ t.vid.url }}" onChange="{{ t.vid.onUrl }}" placeholder="https://youtu.be/…" autoComplete="off" style="font-size: 16px;" /></div>
+                  <span style="font-size: 12.5px; line-height: 1.5; color: {{ t.vid.noteFg }};">{{ t.vid.note }}</span>
+                  <sc-if value="{{ t.vid.isFrame }}" hint-placeholder-val="{{ false }}">
+                    <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--color-neutral-900); border-radius: 16px; overflow: hidden;"><iframe sc-camel-src="{{ t.vid.src }}" title="{{ t.vid.name }}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowFullScreen="{{ true }}" referrerPolicy="strict-origin-when-cross-origin" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"></iframe></div>
+                  </sc-if>
+                  <sc-if value="{{ t.vid.isFile }}" hint-placeholder-val="{{ false }}">
+                    <video sc-camel-src="{{ t.vid.src }}" controls="{{ true }}" playsInline="{{ true }}" preload="metadata" style="width: 100%; aspect-ratio: 16 / 9; background: var(--color-neutral-900); border-radius: 16px;"></video>
+                  </sc-if>
+                  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" type="button" disabled="{{ t.vid.saveDis }}" style="white-space: nowrap;" onClick="{{ t.vid.save }}">{{ t.vid.saveLabel }}</button>
+                    <button class="btn btn-ghost" type="button" style="display: {{ t.vid.dropShow }}; white-space: nowrap;" onClick="{{ t.vid.drop }}">Убрать видео</button>
+                  </div>
+                </div>
+              </sc-if>
               </div>
             </sc-for>
           </div>
@@ -428,7 +456,7 @@
             <p style="margin: 6px 0 0; max-width: 74ch; font-size: 16px; line-height: 1.6; text-wrap: pretty;">Рабочая сборка: строки в <b>Neon</b> (управляемый Postgres), фото в <b>Cloudflare R2</b>, сайт и API — на <b>Cloudflare Pages</b>. Пароли хешируются на сервере, строка подключения к базе в браузер не попадает, сроки сдачи проверяет сервер. Схема и инструкция лежат рядом: <a href="deploy/schema.sql" download="schema.sql">schema.sql</a>, <a href="deploy/README.md" download="README.md">README.md</a>.</p>
           </div>
 
-          <div style="border: 1.5px solid var(--color-accent); border-radius: var(--dz-r-card); overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-width: 0;; background: var(--dz-card); box-shadow: var(--dz-card-shadow)">
+          <div class="dz-two" style="border: 1.5px solid var(--color-accent); border-radius: var(--dz-r-card); overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-width: 0;; background: var(--dz-card); box-shadow: var(--dz-card-shadow)">
             <div style="padding: 22px; display: grid; gap: 16px; align-content: start; border-right: 2px solid var(--color-accent); min-width: 0;">
               <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                 <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Рабочий контур</span>
@@ -646,6 +674,37 @@ npx wrangler pages deploy public
         </div>
       </sc-if>
 
+      <sc-if value="{{ scr.lessons }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; gap: 22px; max-width: 920px;">
+          <div style="display: grid; gap: 6px;">
+            <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--color-accent-700);">Кабинет ученика</div>
+            <h1 style="margin: 0; font-size: 34px; letter-spacing: -0.025em;">Темы с видео</h1>
+          </div>
+          <div style="border-top: 1px solid var(--color-divider); display: grid;">
+            <sc-for list="{{ ls.rows }}" as="t" hint-placeholder-count="3">
+              <div style="border-bottom: 1px solid var(--color-divider);">
+                <button type="button" onClick="{{ t.toggle }}" aria-expanded="{{ t.open }}" style="cursor: pointer; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; background: transparent; display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 4px;">
+                  <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--color-accent-700);">{{ t.no }}</span>
+                  <span style="font-size: 15px; line-height: 1.35; font-weight: 600;">{{ t.title }}</span>
+                  <span class="btn btn-secondary" style="font-size: 12.5px; min-height: 30px; padding: 4px 12px; white-space: nowrap;">{{ t.label }}</span>
+                </button>
+                <sc-if value="{{ t.open }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding: 2px 4px 20px; max-width: 720px;">
+                    <sc-if value="{{ t.vid.isFrame }}" hint-placeholder-val="{{ false }}">
+                      <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--color-neutral-900); border-radius: 16px; overflow: hidden;"><iframe sc-camel-src="{{ t.vid.src }}" title="{{ t.vid.name }}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowFullScreen="{{ true }}" referrerPolicy="strict-origin-when-cross-origin" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"></iframe></div>
+                    </sc-if>
+                    <sc-if value="{{ t.vid.isFile }}" hint-placeholder-val="{{ false }}">
+                      <video sc-camel-src="{{ t.vid.src }}" controls="{{ true }}" playsInline="{{ true }}" preload="metadata" style="width: 100%; aspect-ratio: 16 / 9; background: var(--color-neutral-900); border-radius: 16px;"></video>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <span style="font-size: 13.5px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">{{ ls.empty }}</span>
+        </div>
+      </sc-if>
+
       <sc-if value="{{ scr.hwdo }}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 20px; max-width: 980px;">
           <button class="btn btn-ghost" type="button" style="justify-self: start;" onClick="{{ hd.back }}">← Все задания</button>
@@ -665,6 +724,17 @@ npx wrangler pages deploy public
                   </div>
                 </sc-if>
               </div>
+              <sc-for list="{{ hd.lessons }}" as="v" hint-placeholder-count="0">
+                <div style="display: grid; gap: 10px; max-width: 720px;">
+                  <span style="font-size: 13.5px; font-weight: 700;">Видео к теме: {{ v.name }}</span>
+                  <sc-if value="{{ v.isFrame }}" hint-placeholder-val="{{ false }}">
+                    <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--color-neutral-900); border-radius: 16px; overflow: hidden;"><iframe sc-camel-src="{{ v.src }}" title="{{ v.name }}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowFullScreen="{{ true }}" referrerPolicy="strict-origin-when-cross-origin" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"></iframe></div>
+                  </sc-if>
+                  <sc-if value="{{ v.isFile }}" hint-placeholder-val="{{ false }}">
+                    <video sc-camel-src="{{ v.src }}" controls="{{ true }}" playsInline="{{ true }}" preload="metadata" style="width: 100%; aspect-ratio: 16 / 9; background: var(--color-neutral-900); border-radius: 16px;"></video>
+                  </sc-if>
+                </div>
+              </sc-for>
               <sc-for list="{{ hd.tasks }}" as="t" hint-placeholder-count="3">
                 <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);">
                   <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 14px; color: var(--color-accent-700);">{{ t.no }}</span>
@@ -747,7 +817,7 @@ npx wrangler pages deploy public
             <p style="margin: 4px 0 0; max-width: 84ch; font-size: 14.5px; line-height: 1.55; color: color-mix(in srgb, var(--color-text) 62%, transparent);">Собери ДЗ, назначь классу и поставь публикацию заранее — ученики увидят его только в момент публикации. Кто не сдал к сроку, получает 0 автоматически; окно просрочки позволяет сдать позже с меткой «просрочено».</p>
           </div>
 
-          <div style="border: 1.5px solid var(--color-accent); border-radius: var(--dz-r-card); overflow: clip; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-width: 0;; background: var(--dz-card); box-shadow: var(--dz-card-shadow)">
+          <div class="dz-two" style="border: 1.5px solid var(--color-accent); border-radius: var(--dz-r-card); overflow: clip; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-width: 0;; background: var(--dz-card); box-shadow: var(--dz-card-shadow)">
             <div style="padding: 22px; border-right: 2px solid var(--color-accent); display: grid; gap: 16px; align-content: start; min-width: 0;">
               <div style="font-family: var(--font-heading); font-weight: 800; font-size: 20px;">{{ hw.formTitle }}</div>
               <div class="field"><label>Название</label><input class="input" type="text" value="{{ hw.title }}" onChange="{{ hw.onTitle }}" placeholder="Например: ДЗ · Пойа кезеңдері" /></div>
@@ -815,7 +885,7 @@ npx wrangler pages deploy public
               </div>
               <div style="display: grid; gap: 10px;">
                 <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Шаг 5 · сроки</span>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="dz-two" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                   <div class="field"><label>Ученики увидят</label><input class="input" type="datetime-local" value="{{ hw.publish }}" onChange="{{ hw.onPublish }}" /></div>
                   <div class="field"><label>Сдать до</label><input class="input" type="datetime-local" value="{{ hw.due }}" onChange="{{ hw.onDue }}" /></div>
                 </div>
@@ -1129,7 +1199,7 @@ class Component extends DCLogic {
     return {
       db, me, screen: me ? this.startScreen(me) : 'login',
       lg: { u: '', p: '', err: '' },
-      viewStudent: null, backTo: 'pupils', newTopic: '', hwq: '', hwsub: '', tpg: undefined,
+      viewStudent: null, backTo: 'pupils', newTopic: '', hwq: '', hwsub: '', tpg: undefined, tv: { id: null, url: '', busy: false }, lesson: null,
       bulk: { text: '', msg: '' }, creds: null,
       nf: { name: '', login: '', pass: '', role: 'teacher', groupId: null },
       grp: null, newGroup: '',
@@ -1158,6 +1228,7 @@ class Component extends DCLogic {
     });
     // данные тестов (вопросы, попытки, лимиты) приложение не показывает, но хранит как есть,
     // чтобы синк с базой их не затёр
+    if (!db.topicVideos) db.topicVideos = {};
     if (!db.questions) db.questions = [];
     if (!db.attempts) db.attempts = [];
     if (!db.flash) db.flash = {};
@@ -1309,6 +1380,7 @@ class Component extends DCLogic {
       // база — единственный источник правды: демо-классы и демо-темы из браузера в рабочий центр не попадают
       if (Array.isArray(s.topics)) db.topics = s.topics;
       db.bankUrl = s.bankUrl || '';
+      if (s.topicVideos) db.topicVideos = s.topicVideos;
       if (Array.isArray(s.questions)) db.questions = s.questions;
       if (Array.isArray(s.groups)) db.groups = s.groups;
       if (s.users && s.users.length) db.users = s.users.map(u => ({ ...u, pass: '' }));
@@ -1721,6 +1793,91 @@ class Component extends DCLogic {
     if ((this.state.db.homeworks || []).some(h => (h.topicIds || []).indexOf(id) >= 0)) { this.toast('К теме привязаны ДЗ — удалить нельзя'); return; }
     this.patch(d => { d.topics = d.topics.filter(t => t.id !== id); });
     this.toast('Тема удалена');
+  }
+
+  // Видео к теме: из ссылки берём только id ролика и сами собираем адрес плеера,
+  // поэтому видео играет на странице, а чужой адрес в iframe не попадает.
+  videoOf(raw) {
+    let s = String(raw || '').trim(), u;
+    if (!s) return null;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+    try { u = new URL(s); } catch (e) { return null; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ''), p = u.pathname.split('/').filter(Boolean);
+    const frame = src => ({ kind: 'frame', src, url: s });
+    if (host === 'youtu.be' || host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      const id = host === 'youtu.be' ? p[0] : (p[0] === 'watch' ? u.searchParams.get('v') : (['shorts', 'live', 'embed', 'v'].indexOf(p[0]) >= 0 ? p[1] : ''));
+      if (!/^[\w-]{11}$/.test(id || '')) return null;
+      const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(u.searchParams.get('t') || u.searchParams.get('start') || '');
+      const at = m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+      return frame('https://www.youtube.com/embed/' + id + '?rel=0&playsinline=1' + (at ? '&start=' + at : ''));
+    }
+    if (host === 'drive.google.com') {
+      const id = p[0] === 'file' && p[1] === 'd' ? p[2] : u.searchParams.get('id');
+      if (!/^[\w-]{20,}$/.test(id || '')) return null;
+      const key = u.searchParams.get('resourcekey');
+      return frame('https://drive.google.com/file/d/' + id + '/preview' + (key ? '?resourcekey=' + encodeURIComponent(key) : ''));
+    }
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      const i = p.findIndex(x => /^\d{6,}$/.test(x));
+      if (i < 0) return null;
+      const h = u.searchParams.get('h') || (/^[a-f0-9]{6,}$/.test(p[i + 1] || '') ? p[i + 1] : '');
+      return frame('https://player.vimeo.com/video/' + p[i] + (h ? '?h=' + encodeURIComponent(h) : ''));
+    }
+    if (host === 'rutube.ru') {
+      const id = p.filter(x => /^[a-f0-9]{32}$/.test(x))[0];
+      return id ? frame('https://rutube.ru/play/embed/' + id) : null;
+    }
+    if (u.protocol === 'https:' && /\.(mp4|webm|mov|m4v)$/i.test(u.pathname)) return { kind: 'file', src: u.href, url: s };
+    return null;
+  }
+  videoVals(url, name) {
+    const v = this.videoOf(url);
+    return { name, src: v ? v.src : '', isFrame: !!v && v.kind === 'frame', isFile: !!v && v.kind === 'file' };
+  }
+  topicVideo(db, id) { return (db.topicVideos || {})[id] || ''; }
+
+  topicVideoVals(db, t) {
+    const tv = this.state.tv, saved = this.topicVideo(db, t.id), open = tv.id === t.id;
+    const ok = open && this.videoOf(tv.url), bad = open && !!tv.url.trim() && !ok, same = !!ok && ok.url === saved;
+    return {
+      vidOpen: open, vidCls: saved ? 'btn-secondary' : 'btn-ghost', vidLabel: open ? 'Свернуть' : (saved ? 'Видео ✓' : '+ Видео'),
+      vidToggle: () => this.setState({ tv: { id: open ? null : t.id, url: open ? '' : saved, busy: false } }),
+      vid: {
+        ...this.videoVals(open ? tv.url : '', t.title), url: open ? tv.url : '',
+        onUrl: e => this.setState({ tv: { ...this.state.tv, url: e.target.value } }),
+        note: bad ? 'Эту ссылку открыть на сайте не получится. Нужна ссылка на один ролик: YouTube, Google Drive, Vimeo, Rutube или файл .mp4.'
+          : (same ? 'Ученики видят это видео во вкладке «Темы» и в ДЗ по этой теме.'
+            : (ok ? 'Проверь, что видео играет, и сохрани. Ролик из Google Drive должен быть открыт «всем, у кого есть ссылка».' : 'Вставь ссылку, видео откроется прямо здесь.')),
+        noteFg: bad ? 'var(--color-accent-700)' : 'color-mix(in srgb, var(--color-text) 62%, transparent)',
+        saveDis: !ok || same || tv.busy, saveLabel: tv.busy ? 'Сохраняю…' : (same ? 'Сохранено' : 'Сохранить видео'), save: () => this.saveTopicVideo(t.id, tv.url),
+        dropShow: saved ? 'inline-flex' : 'none', drop: () => this.saveTopicVideo(t.id, '')
+      }
+    };
+  }
+
+  // видео пишется отдельным запросом: синк тем его не трогает и не может затереть
+  async saveTopicVideo(id, raw) {
+    const v = this.videoOf(raw), url = v ? v.url : '';
+    if (raw && !v) return;
+    this.setState({ tv: { ...this.state.tv, busy: true } });
+    try {
+      if (this.cloudOn()) {
+        // только что добавленная тема могла ещё не уйти в базу
+        if (this._pending) { clearTimeout(this._push); await this.cloudFlush(this.state.db); }
+        await this.apiReq('/topic-video', { method: 'PUT', body: JSON.stringify({ topicId: id, url }) });
+      }
+      const db = JSON.parse(JSON.stringify(this.state.db));
+      if (!db.topicVideos) db.topicVideos = {};
+      if (url) db.topicVideos[id] = url; else delete db.topicVideos[id];
+      this.save(db, true);
+      const same = this.state.tv.id === id;
+      this.setState({ db, tv: same ? { id: url ? id : null, url, busy: false } : { ...this.state.tv, busy: false } });
+      this.toast(url ? 'Видео добавлено к теме' : 'Видео убрано');
+    } catch (e) {
+      this.setState({ tv: { ...this.state.tv, busy: false } });
+      this.toast('Видео не сохранилось: ' + String(e.message || e).slice(0, 80));
+    }
   }
 
   // ─────────────────────────────────────────── домашние задания (этап A)
@@ -2304,7 +2461,7 @@ class Component extends DCLogic {
 
     const isA = me.role === 'owner';
     const isT = me.role === 'teacher' || isA;   // владелец ведёт ДЗ так же, как учитель
-    const scrKeys = ['student', 'themes', 'pupils', 'sys', 'people', 'hw', 'hwboard', 'hwcheck', 'hwlist', 'hwdo'];
+    const scrKeys = ['student', 'themes', 'pupils', 'sys', 'people', 'hw', 'hwboard', 'hwcheck', 'hwlist', 'hwdo', 'lessons'];
     const scr = {}; scrKeys.forEach(k => { scr[k] = st.screen === k; });
     const go = s => () => this.setState({ screen: s });
     const now = this.nowMs();
@@ -2318,8 +2475,8 @@ class Component extends DCLogic {
     }
     const tabDefs = isT
       ? [['hwboard', 'Пульт ДЗ' + hwBadge], ['hw', 'ДЗ'], ['pupils', 'Ученики'], ['themes', 'Темы']].concat(isA ? [['people', 'Учителя'], ['sys', 'Системы']] : [])
-      : [['hwlist', 'Домашние задания' + hwBadge]];
-    const groupOf = { themes: 'themes', pupils: 'pupils', sys: 'sys', people: 'people', student: st.backTo === 'hwboard' ? 'hwboard' : 'pupils', hw: 'hw', hwboard: 'hwboard', hwcheck: 'hwboard', hwlist: 'hwlist', hwdo: 'hwlist' };
+      : [['hwlist', 'Домашние задания' + hwBadge]].concat(Object.keys(db.topicVideos || {}).some(id => tm[id]) || st.screen === 'lessons' ? [['lessons', 'Темы']] : []);
+    const groupOf = { themes: 'themes', pupils: 'pupils', sys: 'sys', people: 'people', student: st.backTo === 'hwboard' ? 'hwboard' : 'pupils', hw: 'hw', hwboard: 'hwboard', hwcheck: 'hwboard', hwlist: 'hwlist', hwdo: 'hwlist', lessons: 'lessons' };
 
     const out = {
       ...base,
@@ -2335,6 +2492,17 @@ class Component extends DCLogic {
 
     // ── ученик: только ДЗ
     if (!isT) {
+      // ── темы с видео
+      // тема из банка несёт класс в коде (ALG8-05): чужие классы не показываем, темы без класса видны всем
+      const myGrade = parseInt(me.group, 10) || null;
+      const lsn = this.sortTopics(db.topics.filter(t => t.published !== false && this.videoOf(this.topicVideo(db, t.id)) && (!myGrade || !this.topicGrade(t) || this.topicGrade(t) === myGrade)));
+      out.ls = {
+        rows: lsn.map(t => {
+          const open = st.lesson === t.id;
+          return { no: this.topicGrade(t) === null ? String(t.no).padStart(2, '0') : this.topicSub(t), title: t.title, open, label: open ? 'Свернуть' : 'Смотреть', vid: this.videoVals(this.topicVideo(db, t.id), t.title), toggle: () => this.setState({ lesson: open ? null : t.id }) };
+        }),
+        empty: lsn.length ? '' : 'Видео к темам пока нет.'
+      };
       // ── ДЗ ученика
       const myHw = this.hwList(db).filter(h => h.state !== 'draft' && now >= h.publishAt && this.isTarget(h, me));
       const hwTopics = h => this.topicTags(db, tm, h);
@@ -2386,6 +2554,7 @@ class Component extends DCLogic {
         const need = { photo: 'Нужно: фото решения, до 6 снимков.', video: 'Нужно: видео решения до 60 секунд.', any: 'Нужно: фото (до 6) или видео до 60 секунд.' }[dh.mode] || '';
         out.hd = {
           title: dh.title, topics: hwTopics(dh), status: m.label, tagCls: m.tag,
+          lessons: (dh.topicIds || []).filter(id => tm[id] && this.videoOf(this.topicVideo(db, id))).map(id => this.videoVals(this.topicVideo(db, id), tm[id].title)),
           deadline: (s === 'open' ? ('Сдать до ' + this.fmtDay(due) + ' · осталось ' + this.fmtLeft(due - now)) : ('Срок ' + this.fmtDay(due))) + ((dh.lateWindowH && now <= close && now > due) ? (' · окно просрочки до ' + this.fmtDay(close)) : ''),
           tasks: this.hwTasksFor(db, dh, me.id).map(t => {
             const mine = ((x && x.answers) || {})[t.id] || '';
@@ -2763,13 +2932,13 @@ class Component extends DCLogic {
     out.tp = {
       about: fromBank ? 'Темы приходят из банка задач: добавь или переименуй тему там или в журнале урока, здесь она появится сама. Старые темы остаются, пока к ним привязаны ДЗ.'
         : 'К теме привязывается ДЗ — по темам пульт считает средние оценки ученика. Тему, к которой уже есть ДЗ, удалить нельзя.',
-      bankShow: fromBank ? 'flex' : 'none', addShow: fromBank ? 'none' : 'flex', cols: fromBank ? '92px minmax(0, 1fr) auto' : '44px minmax(0, 1fr) auto auto',
+      bankShow: fromBank ? 'flex' : 'none', addShow: fromBank ? 'none' : 'flex', cols: fromBank ? '92px minmax(0, 1fr) auto auto' : '44px minmax(0, 1fr) auto auto auto',
       bankUrl: db.bankUrl || '#', linkShow: db.bankUrl ? 'inline' : 'none',
       grades: tpGrades.map(g => ({ label: g === null ? 'Старые темы' : g + ' класс', ...this.pill(g === tpOn), on: () => this.setState({ tpg: g }) })),
       stats: db.topics.length + ' тем · ДЗ ' + this.hwList(db).length,
       rows: this.sortTopics(fromBank ? db.topics.filter(t => this.topicGrade(t) === tpOn) : db.topics).map(t => {
         const n = this.hwList(db).filter(h => (h.topicIds || []).indexOf(t.id) >= 0).length;
-        return { no: fromBank && this.topicGrade(t) !== null ? this.topicSub(t) : String(t.no).padStart(2, '0'), title: t.title, count: 'ДЗ: ' + n, delShow: n || fromBank ? 'none' : 'inline-flex', del: () => this.delTopic(t.id) };
+        return { no: fromBank && this.topicGrade(t) !== null ? this.topicSub(t) : String(t.no).padStart(2, '0'), title: t.title, count: 'ДЗ: ' + n, delShow: n || fromBank ? 'none' : 'inline-flex', del: () => this.delTopic(t.id), ...this.topicVideoVals(db, t) };
       }),
       newTopic: st.newTopic,
       onNewTopic: e => this.setState({ newTopic: e.target.value }),

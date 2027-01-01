@@ -56,6 +56,13 @@ create table if not exists topics (
 );
 create index if not exists topics_live_idx on topics (center_id, no) where archived_at is null;
 
+-- видео к теме: отдельно от topics, чтобы синк тем его не затирал
+create table if not exists topic_videos (
+  topic_id   text primary key references topics on delete cascade,
+  url        text not null,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists questions (
   id            text primary key,
   topic_id      text not null references topics on delete restrict,
