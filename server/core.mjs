@@ -262,6 +262,7 @@ async function bootstrap(env, sql, me) {
     })),
     groups: groups.map(g => ({ id: g.id, title: g.title })),
     settings: (cfg[0] && cfg[0].settings) || {},
+    bankUrl: staff && /^https:\/\//.test(env.BANK_URL || '') ? env.BANK_URL : null,
     tasks: (cfg[0] && cfg[0].tasks) || { all: {}, byStudent: {} },
     attempts: atts.map(a => ({
       id: a.id, studentId: a.student_id, topicIds: a.topic_ids || [],
@@ -331,7 +332,11 @@ async function putBank(request, env, sql, me) {
     }
   }
 
-  if (Array.isArray(b.topics)) {
+  // Темы ведёт внешний банк задач (id «bank_…»): тогда список из браузера не пишем, иначе старая вкладка
+  // отправила бы в архив темы, которых ещё не видела.
+  const managed = Array.isArray(b.topics)
+    && (await sql`select exists(select 1 from topics where center_id = ${center} and starts_with(id, 'bank_')) as ok`)[0].ok;
+  if (Array.isArray(b.topics) && !managed) {
     for (const t of b.topics) {
       await sql`insert into topics (id, center_id, no, code, title, published, archived_at)
                  values (${t.id}, ${center}, ${t.no}, ${t.code || null}, ${t.title}, ${t.published !== false}, null)
