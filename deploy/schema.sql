@@ -194,6 +194,8 @@ create table if not exists homework_submissions (
   confirmed_by text,
   confirmed_at timestamptz
 );
+-- ответы ученика по задачам: {"<id задачи>": "x = 2"}; фото решения лежат отдельно, в submission_files
+alter table homework_submissions add column if not exists answers jsonb;
 create index if not exists homework_sub_idx on homework_submissions (hw_id, student_id, submitted_at desc);
 
 create table if not exists submission_files (
