@@ -1937,11 +1937,11 @@ class Component extends DCLogic {
   }
   // true / false — сверено; null — не число, решает учитель
   ansCheck(answer, key) {
-    const plain = v => String(v || '').toLowerCase().replace(/[−–—]/g, '-').replace(/[\s.]+/g, '');
-    if (!key) return null;
-    if (plain(answer) === plain(key)) return true;
+    // ключ не число: верно только слово в слово; пробел между цифрами значит («1 1/2» не «11/2»)
+    const plain = v => String(v || '').toLowerCase().replace(/[−–—]/g, '-').replace(/[\s.]+$/, '').replace(/(\d)\s+(?=\d)/g, '$1_').replace(/\s+/g, '');
     const k = this.ansValues(key), got = [this.ansValues(answer), this.ansValues(answer, true)].filter(Boolean);
-    if (!k || !got.length) return null;
+    if (!k) return key && plain(answer) === plain(key) ? true : null;
+    if (!got.length) return null;
     const near = (a, b) => {
       const d = Math.abs(a.x - b.x);
       if (d <= 1e-6 * Math.max(1, Math.abs(a.x))) return true;
