@@ -724,6 +724,12 @@ npx wrangler pages deploy public
                   </div>
                 </sc-if>
               </div>
+              <sc-if value="{{ hd.resShow }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; gap: 4px; padding: 14px 18px; border-radius: 16px; background: var(--color-accent-100); color: var(--color-accent-900);">
+                  <span style="font-family: var(--font-heading); font-weight: 800; font-size: 22px;">{{ hd.res }}</span>
+                  <span style="font-size: 13.5px; line-height: 1.5;">{{ hd.resNote }}</span>
+                </div>
+              </sc-if>
               <sc-for list="{{ hd.lessons }}" as="v" hint-placeholder-count="0">
                 <div style="display: grid; gap: 10px; max-width: 720px;">
                   <span style="font-size: 13.5px; font-weight: 700;">Видео к теме: {{ v.name }}</span>
@@ -740,6 +746,16 @@ npx wrangler pages deploy public
                   <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 14px; color: var(--color-accent-700);">{{ t.no }}</span>
                   <div style="display: grid; gap: 6px;">
                     <span style="font-size: 15.5px; line-height: 1.5;">{{ t.text }}</span>
+                    <sc-if value="{{ t.imgShow }}" hint-placeholder-val="{{ false }}">
+                      <img sc-camel-src="{{ t.img }}" alt="{{ t.imgAlt }}" style="display: block; max-width: min(100%, 520px); max-height: 360px; object-fit: contain; justify-self: start; border-radius: 12px; background: #fff;" />
+                    </sc-if>
+                    <sc-if value="{{ t.optsShow }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: grid; gap: 8px; max-width: 640px;">
+                        <sc-for list="{{ t.opts }}" as="o" hint-placeholder-count="5">
+                          <button type="button" onClick="{{ o.on }}" disabled="{{ o.dis }}" aria-pressed="{{ o.pressed }}" aria-label="{{ o.aria }}" style="cursor: {{ o.cur }}; font: inherit; font-size: 15.5px; line-height: 1.4; text-align: left; width: 100%; min-height: 46px; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center; padding: 9px 14px; border: 1.5px solid {{ o.bd }}; border-radius: 14px; background: {{ o.bg }}; color: {{ o.fg }};"><span style="font-weight: 800;">{{ o.letter }}</span><span>{{ o.text }}<span style="font-weight: 700;">{{ o.note }}</span></span></button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
                     <sc-if value="{{ t.ansShow }}" hint-placeholder-val="{{ false }}">
                       <span style="justify-self: start; font-size: 13px; font-weight: 700; padding: 4px 8px; background: var(--color-neutral-200);">{{ t.answer }}</span>
                     </sc-if>
@@ -748,6 +764,9 @@ npx wrangler pages deploy public
                     </sc-if>
                     <sc-if value="{{ t.mineShow }}" hint-placeholder-val="{{ false }}">
                       <span style="justify-self: start; font-size: 13px;">{{ t.mine }}</span>
+                    </sc-if>
+                    <sc-if value="{{ t.whyShow }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; color: color-mix(in srgb, var(--color-text) 75%, transparent);">{{ t.why }}</span>
                     </sc-if>
                   </div>
                 </div>
@@ -858,7 +877,8 @@ npx wrangler pages deploy public
                   <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: color-mix(in srgb, var(--color-text) 55%, transparent);">Шаг 2 · задачи</span>
                   <span style="margin-left: auto; font-size: 12px; font-family: ui-monospace, Menlo, monospace;">{{ hw.tasksN }}</span>
                 </div>
-                <textarea class="input" style="min-height: 150px; font-size: 14px; line-height: 1.5;" value="{{ hw.tasks }}" onChange="{{ hw.onTasks }}" placeholder="Одна задача — одна строка. Ответ можно дописать в конце: «… Ответ: 225 км» — ученик увидит его только после срока."></textarea>
+                <textarea class="input" readOnly="{{ hw.tasksLock }}" style="min-height: 150px; font-size: 14px; line-height: 1.5;" value="{{ hw.tasks }}" onChange="{{ hw.onTasks }}" placeholder="Одна задача — одна строка. Ответ можно дописать в конце: «… Ответ: 225 км» — ученик увидит его, когда сдадут все или выйдет срок."></textarea>
+                <span style="display: {{ hw.lockShow }}; font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 62%, transparent);">Это тест с вариантами: задачи собраны в Генераторе и здесь не меняются. Название, темы, класс и сроки менять можно.</span>
               </div>
             </div>
             <div style="padding: 22px; display: grid; gap: 18px; align-content: start; min-width: 0;">
@@ -1154,7 +1174,17 @@ npx wrangler pages deploy public
                     <span style="font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--color-accent-700);">{{ t.no }}</span>
                     <div style="display: grid; gap: 4px;">
                       <span style="font-size: 13.5px; line-height: 1.45;">{{ t.text }}</span>
-                      <sc-if value="{{ t.ansShow }}" hint-placeholder-val="{{ false }}"><span style="justify-self: start; font-size: 12px; font-weight: 700; padding: 3px 7px; background: var(--color-neutral-200);">{{ t.answer }}</span></sc-if>
+                      <sc-if value="{{ t.imgShow }}" hint-placeholder-val="{{ false }}">
+                      <img sc-camel-src="{{ t.img }}" alt="{{ t.imgAlt }}" style="display: block; max-width: min(100%, 100%); max-height: 360px; object-fit: contain; justify-self: start; border-radius: 12px; background: #fff;" />
+                    </sc-if>
+                    <sc-if value="{{ t.optsShow }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: grid; gap: 4px; max-width: 640px;">
+                        <sc-for list="{{ t.opts }}" as="o" hint-placeholder-count="5">
+                          <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 5px 10px; border: 1.5px solid {{ o.bd }}; border-radius: 12px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 13px; line-height: 1.4;"><span style="font-weight: 800;">{{ o.letter }}</span><span>{{ o.text }}<span style="font-weight: 700;">{{ o.note }}</span></span></div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ t.ansShow }}" hint-placeholder-val="{{ false }}"><span style="justify-self: start; font-size: 12px; font-weight: 700; padding: 3px 7px; background: var(--color-neutral-200);">{{ t.answer }}</span></sc-if>
                       <sc-if value="{{ t.mineShow }}" hint-placeholder-val="{{ false }}"><span style="justify-self: start; font-size: 13px; font-weight: 700; color: {{ t.mineFg }};">{{ t.mine }}</span></sc-if>
                     </div>
                   </div>
@@ -2004,6 +2034,53 @@ class Component extends DCLogic {
     return { homeworks: hws, hwTasks: (db.hwTasks || []).filter(t => ids[t.hwId]), hwOverrides: ovr };
   }
 
+  // ── тест: задачи с вариантами
+  // Варианты у каждого ученика в своём порядке. В базе ответ — буква исходного порядка, учитель видит исходный.
+  LET = 'АБВГД';
+  isChoice(t) { return Array.isArray(t.options) && t.options.length > 1; }
+  isTest(db, h, sid) { return this.hwTasksFor(db, h, sid).some(t => this.isChoice(t)); }
+  optOrder(t, sid) {
+    const ix = t.options.map((_, i) => i);
+    if (!sid) return ix;
+    let seed = 7; for (const c of sid + ':' + t.id) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) >>> 0;
+    const r = this.rng(seed);
+    for (let i = ix.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ix[i], ix[j]] = [ix[j], ix[i]]; }
+    return ix;
+  }
+  // true / false / null (решает учитель)
+  taskOk(t, a) { return !a ? null : (this.isChoice(t) ? a === this.LET[t.correct] : this.ansCheck(a, t.answer)); }
+  hwScore(tasks, answers) {
+    const c = tasks.filter(t => this.isChoice(t));
+    return c.length ? { raw: c.filter(t => this.taskOk(t, answers[t.id])).length, max: c.length } : null;
+  }
+  // верные ответы открываются, когда сдали все, кому задано, или у остальных вышел срок; в рабочем режиме это решает сервер
+  hwRevealed(db, h) {
+    if (typeof h.revealed === 'boolean') return h.revealed;
+    const now = this.nowMs();
+    return this.hwStudents(db, h).every(u => this.hwSub(db, h.id, u.id) || now > this.closeOf(db, h, u.id));
+  }
+  // балл за обычное ДЗ, когда программа поняла каждый ответ; иначе учитель ставит сам
+  hwSuggest(db, h, sid) {
+    const x = this.hwSub(db, h.id, sid), ts = this.hwTasksFor(db, h, sid), given = (x && x.answers) || {};
+    if (!ts.length || !Object.keys(given).length || ts.some(t => !t.answer || (given[t.id] && this.taskOk(t, given[t.id]) === null))) return null;
+    return Math.round((10 * ts.filter(t => this.taskOk(t, given[t.id])).length) / ts.length);
+  }
+  optVals(t, sid, o) {
+    const ok = '#0b6b2f', no = '#a4201a';
+    return this.optOrder(t, sid).map((i, k) => {
+      const mine = o.picked === this.LET[i], right = o.show && i === t.correct, wrong = o.show && mine && !right;
+      return {
+        letter: this.LET[k], text: t.options[i], note: right ? (mine ? ' ✓ верно' : ' ✓ верный ответ') : (wrong ? ' ✗ ' + (o.mineLabel || 'твой ответ') : ''),
+        bd: right ? ok : (wrong ? no : (mine ? 'var(--color-accent)' : 'var(--color-divider)')),
+        bg: right ? '#e6f4ea' : (wrong ? '#fbe9e7' : (mine ? 'var(--color-accent)' : 'var(--color-bg)')),
+        fg: right ? ok : (wrong ? no : (mine ? 'var(--color-bg)' : 'var(--color-text)')),
+        pressed: mine ? 'true' : 'false', aria: 'Задача ' + t.n + ', вариант ' + this.LET[k] + ': ' + t.options[i],
+        dis: !o.pick, cur: o.pick ? 'pointer' : 'default', on: () => { if (o.pick) o.pick(mine ? '' : this.LET[i]); }
+      };
+    });
+  }
+  trapOf(t, a) { const i = this.LET.indexOf(a), q = a && i !== t.correct ? (t.traps || []).filter(x => x.option === i)[0] : null; return q ? q.title : ''; }
+
   // ── учитель: конструктор
   hwFormSet(p) { this.setState({ hwf: { ...this.state.hwf, ...p, err: '' } }); }
   hwParseTasks(text) {
@@ -2019,7 +2096,7 @@ class Component extends DCLogic {
     if (title.length < 3) return err('Нужно название ДЗ');
     if (!f.topics.length) return err(this.state.db.topics.length ? 'Отметь хотя бы одну тему (шаг 1) — без темы ДЗ не попадёт в аналитику' : 'Сначала добавь тему во вкладке «Темы» — ДЗ привязывается к теме');
     const tasks = this.hwParseTasks(f.tasks);
-    if (!tasks.length) return err('Добавь хотя бы одну задачу — по одной в строке');
+    if (!f.test && !tasks.length) return err('Добавь хотя бы одну задачу — по одной в строке');
     const pub = this.fromInput(f.publish), due = this.fromInput(f.due);
     if (!pub || !due) return err('Проверь дату публикации и срок сдачи');
     if (due <= pub) return err('Срок сдачи должен быть позже публикации');
@@ -2038,14 +2115,16 @@ class Component extends DCLogic {
         createdBy: (prev && prev.createdBy) || st.me.id, createdAt: (prev && prev.createdAt) || this.nowMs()
       };
       if (prev) d.homeworks = d.homeworks.map(h => (h.id === id ? rec : h)); else d.homeworks.push(rec);
+      if (f.test) return;
       // Ответы учеников привязаны к id задачи: строка с тем же текстом сохраняет id, где бы ни стояла.
       // Число строк не изменилось — значит, текст поправили на месте.
       const old = d.hwTasks.filter(t => t.hwId === id && !t.studentId).sort((a, b) => a.n - b.n), used = {};
       const ids = tasks.map(t => { const o = old.filter(q => q.text === t.text && !used[q.id])[0]; if (o) used[o.id] = 1; return o ? o.id : null; });
       const idAt = i => ids[i] || (old.length === tasks.length && !used[old[i].id] ? old[i].id : this.hid('tsk'));
+      const nid = tasks.map((t, i) => idAt(i));
       d.hwTasks = d.hwTasks.filter(t => !(t.hwId === id && !t.studentId)).concat(tasks.map((t, i) => ({
-        id: idAt(i), hwId: id, studentId: null, topicId: f.topics[0] || null,
-        n: i + 1, text: t.text, answer: t.answer, solution: null, level: null, demo: rec.demo || undefined
+        id: nid[i], hwId: id, studentId: null, topicId: f.topics[0] || null,
+        n: i + 1, text: t.text, answer: t.answer, ...this.keepTask(old, nid[i], t.text), demo: rec.demo || undefined
       })));
     });
     const n = this.hwStudents(this.state.db, rec).length;
@@ -2053,13 +2132,18 @@ class Component extends DCLogic {
     this.toast(asDraft ? 'Черновик сохранён — ученики его не видят'
       : (pub <= this.nowMs() + 60000 ? ('ДЗ отправлено · ученики уже видят · учеников: ' + n) : ('ДЗ запланировано · ученики увидят ' + this.fmtDay(pub) + ', не раньше · учеников: ' + n)));
   }
+  // решение и рисунок переживают правку; решение к переписанной задаче уже не подходит
+  keepTask(old, id, text) {
+    const o = old.filter(q => q.id === id)[0];
+    return { solution: o ? (o.text === text ? o.solution || null : '') : null, level: (o && o.level) || null, ...(o && o.image ? { image: o.image } : {}) };
+  }
   hwEdit(id) {
     const db = this.state.db, h = this.hwById(db, id); if (!h) return;
     const t = h.target || {};
     const tasks = this.hwTasksFor(db, h, null).map(x => x.text + (x.answer ? ' Ответ: ' + x.answer : '')).join('\n');
     const p = {
       hwf: {
-        editId: h.id, title: h.title, topics: (h.topicIds || []).slice(), tasks,
+        editId: h.id, test: this.isTest(db, h, null), title: h.title, topics: (h.topicIds || []).slice(), tasks,
         who: (t.studentIds || []).length ? 'ind' : 'class', students: (t.studentIds || []).slice(),
         mode: h.mode || 'photo', explain: !!h.explainVideo, publish: this.toInput(h.publishAt), due: this.toInput(h.dueAt),
         lateH: h.lateWindowH || 0, err: ''
@@ -2089,7 +2173,7 @@ class Component extends DCLogic {
     const db = this.state.db, h = this.hwById(db, hwId); if (!h) return;
     const x = this.hwSub(db, hwId, sid);
     const t = new Date(this.nowMs()); t.setDate(t.getDate() + 1); t.setHours(20, 0, 0, 0);
-    this.setState({ screen: 'hwcheck', hc: { hwId, sid, grade: x && x.grade !== null && x.grade !== undefined ? x.grade : null, until: this.toInput(t.getTime()), back: back || 'hwboard' } });
+    this.setState({ screen: 'hwcheck', hc: { hwId, sid, grade: x && x.grade !== null && x.grade !== undefined ? x.grade : this.hwSuggest(db, h, sid), until: this.toInput(t.getTime()), back: back || 'hwboard' } });
   }
   hwSetGrade(hwId, sid, g) {
     if (g === null || g === undefined) { this.toast('Выбери оценку от 0 до 10'); return; }
@@ -2249,6 +2333,8 @@ class Component extends DCLogic {
     if (now > this.closeOf(db, h, me.id)) { this.toast('Сдача закрыта — срок и окно просрочки прошли'); return; }
     const prev = this.hwSub(db, h.id, me.id);
     if (prev && ((prev.grade !== null && prev.grade !== undefined) || prev.rejected)) { this.toast('Работа уже оценена — пересдачу открывает учитель'); return; }
+    const mineT = this.hwTasksFor(db, h, me.id), test = this.isTest(db, h, me.id);
+    if (prev && test) { this.toast('Тест сдаётся один раз — пересдачу открывает учитель'); return; }
     const files = hd.files.map(f => ({ url: f.url, kind: f.kind }));
     const ph = files.filter(f => f.kind === 'photo').length, vd = files.filter(f => f.kind === 'video').length;
     if (!files.length) { this.toast('Добавь фото или видео решения'); return; }
@@ -2256,19 +2342,24 @@ class Component extends DCLogic {
     if (h.mode === 'video' && !vd) { this.toast('Нужно видео решения'); return; }
     if (h.explainVideo && !vd) { this.toast('Нужно видео-объяснение: расскажи голосом решение одной задачи'); return; }
     const was = (prev && prev.answers) || {}, answers = {}, blank = [];
-    this.hwTasksFor(db, h, me.id).forEach(t => {
+    mineT.forEach(t => {
       const v = String(hd.ans[t.id] !== undefined ? hd.ans[t.id] : (was[t.id] || '')).trim().slice(0, 100);
       if (v) answers[t.id] = v; else if (t.hasAnswer || t.answer) blank.push(t.n);
     });
     // без ответа сдать можно, но со второго нажатия: пустое поле чаще забывают, чем оставляют нарочно
     if (blank.length && !hd.warned) {
       this.setState({ hd: { ...hd, warned: true } });
-      this.toast('Без ответа: № ' + blank.join(', ') + '. Впиши ответ или нажми «Сдать» ещё раз');
+      this.toast('Без ответа: № ' + blank.join(', ') + '. ' + (test ? 'Выбери ответ' : 'Впиши ответ') + ' или нажми «Сдать» ещё раз');
       return;
     }
     const id = this.hid('sub');
     let sub = { id, hwId: h.id, studentId: me.id, files, submittedAt: now, late: now > this.dueOf(db, h, me.id), grade: null, rejected: false, archived: false, ai: { state: 'none' }, answers };
     if (h.demo) sub.demo = true;
+    if (!this.cloudOn() || h.demo) {
+      const score = this.hwScore(mineT, answers);
+      if (score) sub.score = score;
+      if (score && score.max === mineT.length) { sub.grade = Math.round((10 * score.raw) / score.max); sub.confirmedBy = 'auto'; }
+    }
     if (this.cloudOn() && !h.demo) {
       this.hdBusy(1);
       try {
@@ -2287,7 +2378,8 @@ class Component extends DCLogic {
     });
     try { localStorage.removeItem(this.ansKey(h.id)); } catch (e) {}
     this.setState({ hd: this.hdNew(h.id) });
-    this.toast(sub.late ? 'Сдано с опозданием — учитель увидит метку «просрочено»' : 'Сдано — ждёт проверки учителя');
+    if (this.cloudOn() && !h.demo) this.cloudPull(true);
+    this.toast(sub.score ? 'Тест сдан: верно ' + sub.score.raw + ' из ' + sub.score.max : sub.late ? 'Сдано с опозданием — учитель увидит метку «просрочено»' : 'Сдано — ждёт проверки учителя');
   }
 
   // ── демо-ДЗ (только локально, в базу не уходят)
@@ -2316,7 +2408,7 @@ class Component extends DCLogic {
     const mk = (id, title, no, gid, pub, due, lw, mode, tasks) => {
       const tid = top(no) || (db.topics[0] || {}).id;
       db.homeworks.push({ id, title, topicIds: tid ? [tid] : [], target: { groupIds: gid ? [gid] : [], studentIds: [] }, mode, explainVideo: false, publishAt: pub, dueAt: due, lateWindowH: lw, state: 'scheduled', createdBy: 'usr_t1', createdAt: pub - D, demo: true });
-      tasks.forEach((t, i) => db.hwTasks.push({ id: id + '_t' + (i + 1), hwId: id, studentId: null, topicId: tid || null, n: i + 1, text: t[0], answer: t[1] || null, solution: null, level: null, demo: true }));
+      tasks.forEach((t, i) => db.hwTasks.push({ id: id + '_t' + (i + 1), hwId: id, studentId: null, topicId: tid || null, n: i + 1, text: t[0], answer: t[1] || null, solution: t[4] || null, level: null, demo: true, ...(t[2] ? { options: t[2], correct: t[3], traps: t[5] || [] } : {}) }));
     };
     mk('hw_demo1', 'Дидактикалық қағидалар · жаттығу', 2, gA, day(-3, 8), day(-1, 8), 48, 'photo', [
       ['Қолжетімділік қағидасының мәнін өз сөзіңізбен түсіндіріп, мектеп курсынан бір мысал келтіріңіз.'],
@@ -2334,6 +2426,11 @@ class Component extends DCLogic {
     mk('hw_demo4', 'Таным әдістері · анализ және синтез', 3, null, day(1, 8), day(2, 8), 24, 'photo', [
       ['Үшбұрыш бұрыштарының қосындысы туралы теореманы дәлелдеуде анализ бен синтезді қалай қолданасыз?'],
       ['Толық емес индукция қатеге әкелетін бір мысал келтіріңіз.']
+    ]);
+    mk('hw_demo4', 'Тест · Сызықтық теңдеулер', 7, gA, day(-1, 8), day(3, 8), 0, 'photo', [
+      ['3x − 7 = 11 теңдеуін шешіңіз.', 'В', ['x = 4', 'x = 4/3', 'x = 6', 'x = 18', 'x = −6'], 2, 'Екі жаққа 7 қосамыз: 3x = 18, x = 6.', [{ option: 1, title: '7 санын таңбасын өзгертпей көшірген' }]],
+      ['2(x + 3) = 10 теңдеуін шешіңіз.', 'А', ['x = 2', 'x = 3,5', 'x = 8', 'x = 5', 'x = −2'], 0, 'x + 3 = 5, x = 2.', [{ option: 1, title: 'жақшаны толық ашпаған' }]],
+      ['5 − x = 9 теңдеуін шешіңіз.', 'Д', ['x = 4', 'x = 14', 'x = 9/5', 'x = −14', 'x = −4'], 4, '−x = 4, x = −4.', [{ option: 0, title: 'соңында таңбаны ауыстырмаған' }]]
     ]);
     const sub = (hwId, login, at, grade, late, nPh) => {
       const u = user(login), h = db.homeworks.filter(x => x.id === hwId)[0];
@@ -2364,10 +2461,12 @@ class Component extends DCLogic {
       '  state text not null,              -- draft | scheduled',
       '  archived_at timestamptz);         -- удаления нет, только архив',
       '',
-      '-- student_id null = общая задача; ответ ученику — после срока',
+      '-- student_id null = общая задача; ответ ученику — когда сдали все',
+      '-- options + correct: задача с вариантами',
       'create table homework_tasks (',
       '  id text primary key, hw_id text references homeworks,',
-      '  student_id text, n smallint, text text not null, answer text);',
+      '  student_id text, n smallint, text text not null, answer text,',
+      '  options jsonb, correct smallint, traps jsonb);',
       '',
       '-- личный срок: «Пересдать до…»',
       'create table homework_overrides (',
@@ -2515,12 +2614,12 @@ class Component extends DCLogic {
           missed_open: 'срок прошёл · сдать с пометкой «просрочено» до ' + this.fmtDay(close),
           wait: 'сдано ' + (x ? this.fmtDay(x.submittedAt) : '') + ' · ждёт проверки',
           late_wait: 'сдано ' + (x ? this.fmtDay(x.submittedAt) : '') + ' · просрочено · ждёт проверки',
-          graded: 'оценка подтверждена учителем' + (x && x.late ? ' · сдано с опозданием' : ''),
+          graded: (x && x.score ? 'верно ' + x.score.raw + ' из ' + x.score.max : 'оценка подтверждена учителем') + (x && x.late ? ' · сдано с опозданием' : ''),
           missed: 'сдача закрыта ' + this.fmtDay(close),
           rejected: 'учитель не принял работу'
         }[s] || '';
         return {
-          title: h.title, topics: hwTopics(h), tasksN: this.hwTasksFor(db, h, me.id).length + ' задач · ' + this.modeLabel(h),
+          title: h.title, topics: hwTopics(h), tasksN: (this.isTest(db, h, me.id) ? 'тест · ' : '') + this.hwTasksFor(db, h, me.id).length + ' задач · ' + this.modeLabel(h),
           status: m.label, tagCls: m.tag, line,
           mark: mark === null ? '…' : String(mark), markShow: mark !== null, markBg: this.markBg(mark), markFg: this.markFg(mark),
           bd: (urgent || s === 'missed_open') ? 'var(--color-accent)' : 'var(--color-divider)',
@@ -2546,8 +2645,8 @@ class Component extends DCLogic {
         const s = this.hwStatus(db, dh, me.id, now), m = this.hwMeta(s), x = this.hwSub(db, dh.id, me.id);
         const due = this.dueOf(db, dh, me.id), close = this.closeOf(db, dh, me.id);
         const graded = !!(x && ((x.grade !== null && x.grade !== undefined) || x.rejected));
-        const canSend = now <= close && !graded && s !== 'hidden';
-        const showAns = now > close || graded;
+        const test = this.isTest(db, dh, me.id), showAns = this.hwRevealed(db, dh), score = x && x.score;
+        const canSend = now <= close && !graded && s !== 'hidden' && !(x && (test || showAns));
         const busy = st.hd.busy || 0;
         const mark = this.hwMark(db, dh, me.id, now);
         const files = st.hd.files.map((f, i) => ({ ...f, i, drop: () => this.hwDropFile(i) }));
@@ -2557,21 +2656,27 @@ class Component extends DCLogic {
           lessons: (dh.topicIds || []).filter(id => tm[id] && this.videoOf(this.topicVideo(db, id))).map(id => this.videoVals(this.topicVideo(db, id), tm[id].title)),
           deadline: (s === 'open' ? ('Сдать до ' + this.fmtDay(due) + ' · осталось ' + this.fmtLeft(due - now)) : ('Срок ' + this.fmtDay(due))) + ((dh.lateWindowH && now <= close && now > due) ? (' · окно просрочки до ' + this.fmtDay(close)) : ''),
           tasks: this.hwTasksFor(db, dh, me.id).map(t => {
-            const mine = ((x && x.answers) || {})[t.id] || '';
+            const mine = ((x && x.answers) || {})[t.id] || '', ch = this.isChoice(t), val = st.hd.ans[t.id] !== undefined ? st.hd.ans[t.id] : mine;
             return {
-              no: String(t.n).padStart(2, '0'), text: t.text, answer: showAns && t.answer ? 'Ответ: ' + t.answer : '', ansShow: !!(showAns && t.answer),
-              inShow: canSend, val: st.hd.ans[t.id] !== undefined ? st.hd.ans[t.id] : mine, onAns: e => this.hdAnswer(t.id, e.target.value),
+              no: String(t.n).padStart(2, '0'), text: t.text, answer: showAns && t.answer ? 'Ответ: ' + t.answer : '', ansShow: !!(showAns && t.answer && !ch),
+              img: t.image || '', imgShow: !!t.image, imgAlt: 'Рисунок к задаче ' + t.n,
+              optsShow: ch, opts: ch ? this.optVals(t, me.id, { picked: val, show: showAns, pick: canSend ? v => this.hdAnswer(t.id, v) : null }) : [],
+              why: [showAns && ch && this.trapOf(t, mine) ? 'Похоже на ошибку: ' + this.trapOf(t, mine) + '.' : '', showAns && t.solution ? 'Решение: ' + t.solution : ''].filter(Boolean).join('\n'),
+              whyShow: !!(showAns && ((ch && this.trapOf(t, mine)) || t.solution)),
+              inShow: canSend && !ch, val, onAns: e => this.hdAnswer(t.id, e.target.value),
               hint: (t.hasAnswer || t.answer) ? 'Твой ответ' : 'Твой ответ, если он есть', aria: 'Ответ к задаче ' + t.n,
-              mine: 'Твой ответ: ' + mine, mineShow: !canSend && !!mine
+              mine: ch ? 'Без ответа' : 'Твой ответ: ' + mine, mineShow: !canSend && (ch ? !!x && !mine : !!mine)
             };
           }),
-          need: 'Впиши ответы под задачами. ' + need + (dh.explainVideo ? ' Плюс видео-объяснение: расскажи голосом решение одной задачи.' : '') + ' Снимай тетрадь целиком, при хорошем свете — фото с экрана и чужие работы учитель отклонит.',
+          resShow: !!(score || (x && !showAns)), res: score ? 'Верно ' + score.raw + ' из ' + score.max + (score.max < this.hwTasksFor(db, dh, me.id).length ? ' в задачах с вариантами' : '') : 'Работа сдана',
+          resNote: showAns ? 'Ответы открыты: ниже видно, где верно, а где ошибка.' : 'Верные ответы и ошибки откроются, когда сдадут все или закончится срок.',
+          need: (test ? 'Выбери ответ в каждой задаче, в конце приложи фото решения. Сдать можно один раз. ' : 'Впиши ответы под задачами. ') + need + (dh.explainVideo ? ' Плюс видео-объяснение: расскажи голосом решение одной задачи.' : '') + ' Снимай тетрадь целиком, при хорошем свете — фото с экрана и чужие работы учитель отклонит.',
           canSend, sendShow: canSend ? 'grid' : 'none',
           photos: files.filter(f => f.kind === 'photo'), videos: files.filter(f => f.kind === 'video'),
           hasPhotos: files.some(f => f.kind === 'photo'), hasVideos: files.some(f => f.kind === 'video'),
           localNote: files.some(f => f.local) ? 'Без сервера видео хранится только до перезагрузки страницы.' : '',
           busyLabel: busy ? 'Загрузка файлов…' : '',
-          submitLabel: x ? 'Сдать заново' : 'Сдать',
+          submitLabel: test ? 'Сдать тест' : (x ? 'Сдать заново' : 'Сдать'),
           submitDis: !!busy || !files.length,
           onPhotos: e => this.hwAddPhotos(e), onVideo: e => this.hwAddVideo(e), submit: () => this.hwSubmit(),
           hasSent: !!(x && x.files && x.files.length),
@@ -2579,7 +2684,7 @@ class Component extends DCLogic {
           sentPhotos: x ? (x.files || []).filter(f => f.kind === 'photo').map(f => ({ url: f.url })) : [],
           sentVideos: x ? (x.files || []).filter(f => f.kind === 'video').map(f => ({ url: f.url })) : [],
           markShow: mark !== null, mark: mark === null ? '' : String(mark), markBg: this.markBg(mark), markFg: this.markFg(mark),
-          markNote: s === 'rejected' ? 'Учитель отклонил работу как несамостоятельную.' : (s === 'graded' ? 'Оценка подтверждена учителем.' : 'Работа не сдана в срок — автоматически 0.'),
+          markNote: s === 'rejected' ? 'Учитель отклонил работу как несамостоятельную.' : (s === 'graded' ? (x && x.confirmedBy === 'auto' ? 'Оценка посчитана по ответам.' : 'Оценка подтверждена учителем.') : 'Работа не сдана в срок — автоматически 0.'),
           closedNote: s === 'missed' ? 'Срок и окно просрочки прошли — сдача закрыта. Если была причина, поговори с учителем: он может открыть пересдачу.' : '',
           resendNote: (x && canSend) ? 'Можно сдать заново до закрытия — учитель увидит только последнюю сдачу.' : '',
           back: () => this.setState({ screen: 'hwlist', hd: this.hdNew(null) })
@@ -2718,7 +2823,7 @@ class Component extends DCLogic {
         title: h.title, topics: hwTopicNos(h), who: hwWho(h),
         when: 'публикация ' + this.fmtDay(h.publishAt) + (ph === 'scheduled' ? ' (через ' + this.fmtLeft(h.publishAt - now) + ')' : ''),
         due: 'срок ' + this.fmtDay(h.dueAt) + ' · ' + this.lateLabel(h.lateWindowH),
-        mode: this.modeLabel(h) + ' · задач ' + this.hwTasksFor(db, h, null).length,
+        mode: (this.isTest(db, h, null) ? 'тест · ' : '') + this.modeLabel(h) + ' · задач ' + this.hwTasksFor(db, h, null).length,
         phase: PH[ph][0], tagCls: PH[ph][1],
         counts: 'сдано ' + subs + '/' + who.length + (waitN ? ' · ждут проверки ' + waitN : ''),
         demo: h.demo ? 'демо' : '', demoShow: h.demo ? 'inline-flex' : 'none',
@@ -2739,7 +2844,7 @@ class Component extends DCLogic {
         const on = hwf.topics.indexOf(t.id) >= 0;
         return { no: String(t.no).padStart(2, '0'), title: t.title, mark: on ? '✓' : '', ...this.pill(on), on: () => this.hwFormSet({ topics: on ? hwf.topics.filter(x => x !== t.id) : hwf.topics.concat([t.id]) }) };
       }),
-      tasks: hwf.tasks, onTasks: e => this.hwFormSet({ tasks: e.target.value }),
+      tasks: hwf.tasks, onTasks: e => { if (!hwf.test) this.hwFormSet({ tasks: e.target.value }); }, tasksLock: !!hwf.test, lockShow: hwf.test ? 'block' : 'none',
       tasksN: hwTasksN ? ('задач: ' + hwTasksN + ' · с ответом: ' + this.hwParseTasks(hwf.tasks).filter(t => t.answer).length) : 'задач пока нет',
       classPill: this.pill(hwf.who === 'class'), classLabel: st.grp ? ('Всему классу ' + this.gTitle(db, st.grp)) : 'Всем классам',
       setClass: () => this.hwFormSet({ who: 'class' }),
@@ -2890,7 +2995,7 @@ class Component extends DCLogic {
       const nextQ = queue.filter(q => !(q.hwId === ch.id && q.sid === cu.id))[0];
       const sel = st.hc.grade;
       const history = (db.hwSubmissions || []).filter(y => y.hwId === ch.id && y.studentId === cu.id && y.archived).length;
-      const given = (x && x.answers) || {}, marks = this.hwTasksFor(db, ch, cu.id).map(t => ({ t, a: given[t.id] || '', ok: given[t.id] ? this.ansCheck(given[t.id], t.answer) : null }));
+      const given = (x && x.answers) || {}, marks = this.hwTasksFor(db, ch, cu.id).map(t => ({ t, a: given[t.id] || '', ok: this.taskOk(t, given[t.id] || '') }));
       const nums = f => marks.filter(f).map(q => q.t.n).join(', ');
       const wrong = nums(q => q.ok === false), ask = nums(q => q.a && q.ok === null), none = nums(q => !q.a && q.t.answer);
       out.hc = {
@@ -2906,10 +3011,13 @@ class Component extends DCLogic {
         noFiles: !x || !(x.files || []).length ? 'Файлов нет.' : '',
         ansLine: Object.keys(given).length ? ('Верно ' + marks.filter(q => q.ok).length + ' из ' + marks.filter(q => q.a || q.t.answer).length + (wrong ? ' · не совпало № ' + wrong : '') + (ask ? ' · проверь сам № ' + ask : '') + (none ? ' · без ответа № ' + none : '')) : '',
         tasks: marks.map(({ t, a, ok }) => ({
-          no: String(t.n).padStart(2, '0'), text: t.text, answer: t.answer ? 'Ответ: ' + t.answer : '', ansShow: !!t.answer,
-          mineShow: !!a, mine: (ok === null ? '? ' : (ok ? '✓ ' : '✗ ')) + 'Ученик: ' + a, mineFg: ok === null ? 'var(--color-text)' : (ok ? '#0b6b2f' : '#a4201a')
+          no: String(t.n).padStart(2, '0'), text: t.text, answer: t.answer ? 'Ответ: ' + t.answer : '', ansShow: !!t.answer && !this.isChoice(t),
+          img: t.image || '', imgShow: !!t.image, imgAlt: 'Рисунок к задаче ' + t.n,
+          optsShow: this.isChoice(t), opts: this.isChoice(t) ? this.optVals(t, null, { picked: a, show: true, mineLabel: 'ответ ученика' }) : [],
+          mineShow: this.isChoice(t) ? !!x && (!a || !!this.trapOf(t, a)) : !!a,
+          mine: this.isChoice(t) ? (a ? 'Похоже на ошибку: ' + this.trapOf(t, a) : 'Без ответа') : (ok === null ? '? ' : (ok ? '✓ ' : '✗ ')) + 'Ученик: ' + a, mineFg: ok === null ? 'var(--color-text)' : (ok ? '#0b6b2f' : '#a4201a')
         })),
-        current: mk === null ? 'Оценки нет' : ('Сейчас: ' + mk + '/10' + (s === 'graded' ? ' · подтверждено' : (s === 'rejected' ? ' · фейк' : ' · за несдачу'))),
+        current: mk === null ? 'Оценки нет' : ('Сейчас: ' + mk + '/10' + (s === 'graded' ? (x && x.confirmedBy === 'auto' ? ' · посчитано по тесту' : ' · подтверждено') : (s === 'rejected' ? ' · фейк' : ' · за несдачу'))),
         grades: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(g => ({ label: String(g), ...this.pill(sel === g), on: () => this.setState({ hc: { ...st.hc, grade: g } }) })),
         confirm: () => this.hwSetGrade(ch.id, cu.id, st.hc.grade),
         confirmLabel: x ? 'Подтвердить оценку' : 'Поставить оценку вручную',
@@ -2917,7 +3025,8 @@ class Component extends DCLogic {
         until: st.hc.until, onUntil: e => this.setState({ hc: { ...st.hc, until: e.target.value } }),
         retry: () => this.hwRetry(ch.id, cu.id, this.fromInput(st.hc.until)),
         ovrLabel: ovr ? ('Личный срок: ' + this.fmtDay(ovr)) : 'Личного срока нет — действует общий.',
-        aiNote: 'ИИ-проверка (Gemini) и сигналы подлинности подключаются на этапе B. Сейчас оценку ставит учитель — в аналитику она идёт только после подтверждения.',
+        aiNote: x && x.confirmedBy === 'auto' ? 'Оценка посчитана по вариантам и уже идёт в аналитику. Посмотри фото решения: если оно не сходится с ответами, поставь другую оценку или отклони работу.'
+          : (x && (x.grade === null || x.grade === undefined) && this.hwSuggest(db, ch, cu.id) !== null ? 'Оценка ' + this.hwSuggest(db, ch, cu.id) + ' предложена по совпавшим ответам. ' : '') + 'В аналитику оценка идёт только после подтверждения.',
         back: () => this.setState({ screen: st.hc.back === 'student' ? 'student' : 'hwboard' }),
         backLabel: st.hc.back === 'student' ? '← Ученик' : '← Пульт ДЗ',
         nextShow: nextQ ? 'inline-flex' : 'none',

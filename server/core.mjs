@@ -107,6 +107,11 @@ async function ensureSchema(sql, deps) {
   const v = await sql`select to_regclass('public.topic_videos') is not null as ok`;
   if (!v[0].ok) await sql`create table if not exists topic_videos (
     topic_id text primary key references topics on delete cascade, url text not null, updated_at timestamptz not null default now())`;
+  // тесты: варианты и рисунок живут в самой задаче
+  const o = await sql`select exists(select 1 from information_schema.columns
+                                     where table_schema = 'public' and table_name = 'homework_tasks' and column_name = 'image') as ok`;
+  if (!o[0].ok) await sql`alter table homework_tasks add column if not exists options jsonb, add column if not exists correct smallint,
+    add column if not exists traps jsonb, add column if not exists image_key text, add column if not exists image text`;
   schemaReady = true;
 }
 
@@ -126,6 +131,7 @@ export async function handleApi(request, env, path, deps) {
     if (!env.SESSION_SECRET) return bad('Не задан SESSION_SECRET', 500);
     const sql = deps.neon(dbUrl);
     await ensureSchema(sql, deps);
+    if (path.startsWith('/task-image/') && method === 'GET') return taskImage(sql, path.slice(12));
 
     if (path === '/health') {
       const n = await sql`select count(*)::int as n from app_users`;
@@ -181,11 +187,19 @@ async function setup(request, env, sql) {
 
 async function login(request, env, sql) {
   const b = await request.json();
-  const login = String(b.login || '').trim().toLowerCase();
+  const login = String(b.login || '').trim().toLowerCase().slice(0, 100);
+  const center = CENTER(env);
+  // Подбор пароля: с одного адреса 10 промахов за 15 минут на логин, со всех вместе 50.
+  // Считаем по адресу, чтобы одноклассник не мог закрыть чужой вход с другого устройства.
+  const from = b64u(await crypto.subtle.digest('SHA-256', enc.encode((request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip') || '') + env.SESSION_SECRET))).slice(0, 16);
+  const miss = (await sql`select count(*)::int as n, count(*) filter (where payload->>'from' = ${from})::int as here from audit_log
+                           where center_id = ${center} and action = 'login.fail' and at > now() - interval '15 minutes' and payload->>'login' = ${login}`)[0];
+  if (miss.here >= 10 || miss.n >= 50) return bad('Слишком много неверных попыток. Подожди 15 минут', 429);
   const rows = await sql`select id, role, full_name, group_id, password_hash, active
                           from app_users where center_id = ${CENTER(env)} and login = ${login}`;
   const u = rows[0];
   if (!u || !u.active || !(await checkPass(String(b.pass || ''), u.password_hash))) {
+    await sql`insert into audit_log (center_id, action, payload) select id, 'login.fail', ${JSON.stringify({ login, from })} from centers where id = ${center}`;
     await new Promise(r => setTimeout(r, 400));
     return bad('Не тот логин или пароль', 401);
   }
@@ -254,7 +268,7 @@ async function bootstrap(env, sql, me) {
     topicVideos: Object.fromEntries(vids.map(v => [v.topic_id, v.url])),
     questions: questions.map(q => ({
       id: q.id, topicId: q.topic_id, text: q.text, options: q.options,
-      correct: q.correct_index, photo: q.photo_url || null, source: q.source
+      correct: staff ? q.correct_index : null, photo: q.photo_url || null, source: q.source
     })),
     users: users.filter(u => staff || u.id === me.sub).map(u => ({
       id: u.id, role: u.role, login: u.login, name: u.full_name,
@@ -425,7 +439,7 @@ async function postAttempts(request, env, sql, me) {
       return { ord, qid: it.qid, given, isOk, photo: it.photo || null };
     });
     const pct = max ? Math.round((100 * raw) / max) : 0;
-    const th = a.threshold || defTh;
+    const th = (staff && a.threshold) || defTh;
 
     const prev = await sql`select score_pct from attempts
                             where student_id = ${a.studentId} and center_id = ${center}
@@ -486,6 +500,40 @@ function hwTargets(target, sid, gid) {
   return (!g.length && !s.length) || g.indexOf(gid) >= 0 || s.indexOf(sid) >= 0;
 }
 
+// ── тесты: задача с вариантами. correct — индекс с нуля, ответ ученика — буква исходного порядка
+// (на странице варианты у каждого перемешаны, в базу всегда идёт буква как в базе).
+export const LETTERS = 'АБВГД';
+const isChoice = t => Array.isArray(t.options) && t.options.length > 1;
+
+// Балл за задачи с вариантами; null — в ДЗ таких нет
+function choiceScore(tasks, sid, answers) {
+  const own = tasks.filter(t => t.student_id === sid), list = (own.length ? own : tasks.filter(t => !t.student_id)).filter(isChoice);
+  if (!list.length) return null;
+  return { raw: list.filter(t => t.correct !== null && (answers || {})[t.id] === LETTERS[t.correct]).length, max: list.length };
+}
+
+// ДЗ, которые ещё кто-то может сдать впервые: верные ответы показывать рано.
+// Ждём каждого, кому задано, до его срока с окном просрочки; потом ответы открываются всем.
+async function hwWaiting(sql, center, ids, now) {
+  if (!ids.length) return new Set();
+  const r = await sql`select h.id from homeworks h where h.id = any(${ids}) and exists (
+      select 1 from app_users u left join homework_overrides o on o.hw_id = h.id and o.student_id = u.id
+       where u.center_id = ${center} and u.role = 'student' and u.active
+         and (jsonb_array_length(coalesce(h.target->'groupIds', '[]'::jsonb)) + jsonb_array_length(coalesce(h.target->'studentIds', '[]'::jsonb)) = 0
+              or coalesce(h.target->'groupIds', '[]'::jsonb) @> to_jsonb(u.group_id) or coalesce(h.target->'studentIds', '[]'::jsonb) @> to_jsonb(u.id))
+         and ${new Date(now).toISOString()}::timestamptz <= coalesce(o.due_at, h.due_at) + h.late_window_h * interval '1 hour'
+         and not exists (select 1 from homework_submissions s where s.hw_id = h.id and s.student_id = u.id and not s.archived))`;
+  return new Set(r.map(x => x.id));
+}
+
+async function taskImage(sql, key) {
+  if (!/^[a-f0-9]{24}$/.test(key)) return bad('Нет такого рисунка', 404);
+  const r = (await sql`select image from homework_tasks where image_key = ${key} limit 1`)[0];
+  const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/s.exec((r && r.image) || '');
+  if (!m) return bad('Нет такого рисунка', 404);
+  return new Response(unb64u(m[2].replace(/\s+/g, '')), { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
+}
+
 function hwOut(h) {
   return {
     id: h.id, title: h.title, topicIds: h.topic_ids || [], target: h.target || { groupIds: [], studentIds: [] },
@@ -518,8 +566,8 @@ async function hwBundle(sql, center, me, staff, now) {
 
   const [tasks, ovr, subs] = await Promise.all([
     staff
-      ? sql`select * from homework_tasks where hw_id = any(${ids}) order by hw_id, n`
-      : sql`select * from homework_tasks where hw_id = any(${ids}) and (student_id is null or student_id = ${me.sub}) order by hw_id, n`,
+      ? sql`select id, hw_id, student_id, topic_id, n, text, answer, solution, level, options, correct, traps, image_key from homework_tasks where hw_id = any(${ids}) order by hw_id, n`
+      : sql`select id, hw_id, student_id, topic_id, n, text, answer, solution, level, options, correct, traps, image_key from homework_tasks where hw_id = any(${ids}) and (student_id is null or student_id = ${me.sub}) order by hw_id, n`,
     staff
       ? sql`select * from homework_overrides where hw_id = any(${ids})`
       : sql`select * from homework_overrides where hw_id = any(${ids}) and student_id = ${me.sub}`,
@@ -537,33 +585,30 @@ async function hwBundle(sql, center, me, staff, now) {
   const hwOverrides = {};
   ovr.forEach(o => { (hwOverrides[o.hw_id] = hwOverrides[o.hw_id] || {})[o.student_id] = msOf(o.due_at); });
 
-  const byId = {};
-  hws.forEach(h => { byId[h.id] = h; });
-  // эталон ученику — только после закрытия окна или когда работа уже оценена
-  const open = {};
-  if (!staff) {
-    hws.forEach(h => {
-      const due = (hwOverrides[h.id] && hwOverrides[h.id][me.sub]) || msOf(h.due_at);
-      const closed = now > due + (h.late_window_h || 0) * 3600e3;
-      const graded = subs.some(x => x.hw_id === h.id && !x.archived && (x.grade !== null || x.rejected));
-      open[h.id] = closed || graded;
-    });
-  }
+  // ученику ответы и ошибки закрыты, пока сдали не все
+  const waiting = staff ? new Set() : await hwWaiting(sql, center, ids, now);
+  const tBy = {};
+  tasks.forEach(t => { (tBy[t.hw_id] = tBy[t.hw_id] || []).push(t); });
 
   return {
-    homeworks: hws.map(hwOut),
+    homeworks: hws.map(h => staff ? hwOut(h) : { ...hwOut(h), revealed: !waiting.has(h.id) }),
     hwTasks: tasks.map(t => {
-      const show = staff || open[t.hw_id];
+      const show = staff || !waiting.has(t.hw_id);
       return {
         id: t.id, hwId: t.hw_id, studentId: t.student_id || null, topicId: t.topic_id || null, n: t.n,
         text: t.text, answer: show ? (t.answer || null) : null, solution: show ? (t.solution || null) : null,
         level: t.level || null,
+        ...(isChoice(t) ? { options: t.options, correct: show ? t.correct : null, traps: show ? (t.traps || []) : [] } : {}),
+        ...(t.image_key ? { image: '/api/task-image/' + t.image_key } : {}),
         // ученику сам ответ закрыт, но видно, что он есть: такой ответ просим вписать
         ...(staff ? {} : { hasAnswer: !!t.answer })
       };
     }),
     hwOverrides,
-    hwSubmissions: subs.map(x => subOut(x, fBy[x.id]))
+    hwSubmissions: subs.map(x => {
+      const score = choiceScore(tBy[x.hw_id] || [], x.student_id, x.answers);
+      return { ...subOut(x, fBy[x.id]), ...(score ? { score } : {}) };
+    })
   };
 }
 
@@ -606,16 +651,18 @@ async function putHw(request, env, sql, me) {
 
   if (Array.isArray(b.hwTasks) && hws) {
     const sent = hws.map(h => h.id).filter(id => own.has(id));
+    // задачи теста (с вариантами) заводит Генератор, из браузера их не переписываем и не удаляем
     const tasks = b.hwTasks.filter(t => t && HW_ID.test(String(t.id)) && own.has(t.hwId));
     const keepT = tasks.map(t => t.id);
-    if (sent.length) await sql`delete from homework_tasks where hw_id = any(${sent}) and not (id = any(${keepT}))`;
+    if (sent.length) await sql`delete from homework_tasks where hw_id = any(${sent}) and not (id = any(${keepT})) and options is null`;
     for (const t of tasks) {
       await sql`insert into homework_tasks (id, hw_id, student_id, topic_id, n, text, answer, solution, level)
                  values (${t.id}, ${t.hwId}, ${t.studentId || null}, ${t.topicId || null}, ${Number(t.n) || 1},
-                   ${String(t.text || '').slice(0, 4000)}, ${t.answer || null}, ${t.solution || null}, ${t.level || null})
+                   ${String(t.text || '').slice(0, 4000)}, ${t.answer || null}, ${t.solution === '' ? '' : t.solution || null}, ${t.level || null})
                  on conflict (id) do update set student_id = excluded.student_id, topic_id = excluded.topic_id,
                    n = excluded.n, text = excluded.text, answer = excluded.answer,
-                   solution = excluded.solution, level = excluded.level`;
+                   solution = coalesce(excluded.solution, homework_tasks.solution), level = excluded.level
+                 where homework_tasks.options is null`;
     }
   }
 
@@ -689,20 +736,31 @@ async function submitHw(request, env, sql, me, hwId) {
   const prev = await sql`select id, grade, rejected from homework_submissions
                           where hw_id = ${hwId} and student_id = ${me.sub} and not archived`;
   if (prev.some(p => p.grade !== null || p.rejected)) return bad('Работа уже оценена — пересдачу открывает учитель', 409);
+  const tasks = await sql`select id, student_id, options, correct from homework_tasks where hw_id = ${hwId} and (student_id is null or student_id = ${me.sub})`;
+  // после сдачи теста виден балл, после общей сдачи — ответы: переписать работу уже нельзя
+  if (prev.length && tasks.some(isChoice)) return bad('Тест сдаётся один раз — пересдачу открывает учитель', 409);
+  if (prev.length && !(await hwWaiting(sql, center, [hwId], now)).has(hwId)) return bad('Ответы уже открыты — пересдачу открывает учитель', 409);
   if (prev.length) await sql`update homework_submissions set archived = true
                               where hw_id = ${hwId} and student_id = ${me.sub} and not archived`;
 
   const late = now > due;
   const answers = {};
   const sent = b.answers && typeof b.answers === 'object' ? b.answers : {};
-  const own = await sql`select id from homework_tasks where hw_id = ${hwId} and (student_id is null or student_id = ${me.sub})`;
-  own.forEach(t => { const a = String(sent[t.id] === undefined || sent[t.id] === null ? '' : sent[t.id]).trim().slice(0, 100); if (a) answers[t.id] = a; });
-  await sql`insert into homework_submissions (id, hw_id, student_id, submitted_at, late, answers)
-             values (${id}, ${hwId}, ${me.sub}, ${new Date(now).toISOString()}, ${late}, ${JSON.stringify(answers)})`;
+  tasks.forEach(t => {
+    const a = String(sent[t.id] === undefined || sent[t.id] === null ? '' : sent[t.id]).trim().slice(0, 100);
+    if (a && (!isChoice(t) || (a.length === 1 && LETTERS.slice(0, t.options.length).includes(a)))) answers[t.id] = a;
+  });
+  // все задачи с вариантами — оценку из 10 ставит сервер, учитель может поправить; есть открытые — ждёт учителя
+  const score = choiceScore(tasks, me.sub, answers);
+  const mine = tasks.filter(t => t.student_id === me.sub), full = (mine.length ? mine : tasks).every(isChoice);
+  const grade = score && full ? Math.round((10 * score.raw) / score.max) : null;
+  await sql`insert into homework_submissions (id, hw_id, student_id, submitted_at, late, answers, grade, confirmed_by, confirmed_at)
+             values (${id}, ${hwId}, ${me.sub}, ${new Date(now).toISOString()}, ${late}, ${JSON.stringify(answers)}, ${grade},
+               ${grade === null ? null : 'auto'}, ${grade === null ? null : new Date(now).toISOString()})`;
   for (let i = 0; i < files.length; i++) {
     await sql`insert into submission_files (submission_id, ord, url, kind) values (${id}, ${i}, ${files[i].url}, ${files[i].kind})`;
   }
-  return ok({ ok: true, submission: { id, hwId, studentId: me.sub, files, submittedAt: now, late, grade: null, rejected: false, archived: false, ai: { state: 'none' }, answers } });
+  return ok({ ok: true, submission: { id, hwId, studentId: me.sub, files, submittedAt: now, late, grade, rejected: false, archived: false, ai: { state: 'none' }, answers, confirmedBy: grade === null ? null : 'auto', ...(score ? { score } : {}) } });
 }
 
 // ─────────────────────────────────── фото и видео
