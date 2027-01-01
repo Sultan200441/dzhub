@@ -99,6 +99,10 @@ async function ensureSchema(sql, deps) {
   if (!r[0].ok) {
     for (const st of splitSql(deps.schemaSql)) await sql.query(st);
   }
+  // колонка появилась позже таблицы: рабочей базе её добавляет первый запрос
+  const c = await sql`select exists(select 1 from information_schema.columns
+                                     where table_schema = 'public' and table_name = 'homework_submissions' and column_name = 'answers') as ok`;
+  if (!c[0].ok) await sql`alter table homework_submissions add column if not exists answers jsonb`;
   schemaReady = true;
 }
 
@@ -465,7 +469,7 @@ function subOut(s, files) {
   return {
     id: s.id, hwId: s.hw_id, studentId: s.student_id, files: files || [],
     submittedAt: msOf(s.submitted_at), late: !!s.late, grade: s.grade === null ? null : s.grade,
-    rejected: !!s.rejected, archived: !!s.archived, ai: s.ai || { state: 'none' },
+    rejected: !!s.rejected, archived: !!s.archived, ai: s.ai || { state: 'none' }, answers: s.answers || {},
     confirmedBy: s.confirmed_by || null, confirmedAt: msOf(s.confirmed_at)
   };
 }
@@ -524,7 +528,9 @@ async function hwBundle(sql, center, me, staff, now) {
       return {
         id: t.id, hwId: t.hw_id, studentId: t.student_id || null, topicId: t.topic_id || null, n: t.n,
         text: t.text, answer: show ? (t.answer || null) : null, solution: show ? (t.solution || null) : null,
-        level: t.level || null
+        level: t.level || null,
+        // ученику сам ответ закрыт, но видно, что он есть: такой ответ просим вписать
+        ...(staff ? {} : { hasAnswer: !!t.answer })
       };
     }),
     hwOverrides,
@@ -557,9 +563,13 @@ async function putHw(request, env, sql, me) {
                    state = excluded.state, archived_at = null
                  where homeworks.center_id = excluded.center_id`;
     }
+    // ДЗ может завести и внешняя программа прямо в базе. Удаляем только то, что учитель видел и убрал (known — список из его последнего чтения),
+    // иначе открытая вкладка со старым списком заархивирует чужое новое ДЗ. Старая вкладка known не шлёт: такие ДЗ (created_by пуст) не трогаем.
     const keep = hws.map(h => h.id);
+    const known = Array.isArray(b.known) ? b.known.map(String) : null;
     await sql`update homeworks set archived_at = now()
-               where center_id = ${center} and archived_at is null and not (id = any(${keep}))`;
+               where center_id = ${center} and archived_at is null and not (id = any(${keep}))
+                 and (case when ${!!known} then id = any(${known || []}) else created_by is not null end)`;
   }
 
   const ownRows = await sql`select id from homeworks where center_id = ${center}`;
@@ -654,12 +664,16 @@ async function submitHw(request, env, sql, me, hwId) {
                               where hw_id = ${hwId} and student_id = ${me.sub} and not archived`;
 
   const late = now > due;
-  await sql`insert into homework_submissions (id, hw_id, student_id, submitted_at, late)
-             values (${id}, ${hwId}, ${me.sub}, ${new Date(now).toISOString()}, ${late})`;
+  const answers = {};
+  const sent = b.answers && typeof b.answers === 'object' ? b.answers : {};
+  const own = await sql`select id from homework_tasks where hw_id = ${hwId} and (student_id is null or student_id = ${me.sub})`;
+  own.forEach(t => { const a = String(sent[t.id] === undefined || sent[t.id] === null ? '' : sent[t.id]).trim().slice(0, 100); if (a) answers[t.id] = a; });
+  await sql`insert into homework_submissions (id, hw_id, student_id, submitted_at, late, answers)
+             values (${id}, ${hwId}, ${me.sub}, ${new Date(now).toISOString()}, ${late}, ${JSON.stringify(answers)})`;
   for (let i = 0; i < files.length; i++) {
     await sql`insert into submission_files (submission_id, ord, url, kind) values (${id}, ${i}, ${files[i].url}, ${files[i].kind})`;
   }
-  return ok({ ok: true, submission: { id, hwId, studentId: me.sub, files, submittedAt: now, late, grade: null, rejected: false, archived: false, ai: { state: 'none' } } });
+  return ok({ ok: true, submission: { id, hwId, studentId: me.sub, files, submittedAt: now, late, grade: null, rejected: false, archived: false, ai: { state: 'none' }, answers } });
 }
 
 // ─────────────────────────────────── фото и видео
