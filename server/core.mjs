@@ -3,9 +3,10 @@
 // handleApi(request, env, path, deps):
 //   env  — DATABASE_URL (или POSTGRES_URL), SESSION_SECRET, CENTER_ID (опц.), GEMINI_API_KEY (опц.)
 //   deps — { neon, files, schemaSql? }
-//     files.kind        — 'blob' | 'r2'
+//     files.kind        — 'blob' | 'r2' | 'r2-direct'
 //     files.put(key, bytes, contentType)
 //     files.serve(key, request) → Response (отдать файл или редирект на CDN)
+//     files.uploadUrl?(key, contentType, size) → ссылка, по которой браузер сам кладёт видео в R2
 //     files.clientUpload?(request, verify) → Response (прямая загрузка больших видео в хранилище)
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
@@ -155,6 +156,7 @@ export async function handleApi(request, env, path, deps) {
     if (path === '/photo'     && method === 'POST') return photoPut(request, deps.files);
     if (path === '/password'  && method === 'POST') return setPassword(request, env, sql, me);
     if (path === '/upload'    && method === 'POST') return uploadRaw(request, deps.files);
+    if (path === '/upload-url' && method === 'POST' && deps.files.uploadUrl) return uploadUrl(request, deps.files);
     if (path === '/topic-video' && method === 'PUT') return putTopicVideo(request, env, sql, me);
     if (path === '/hw'        && method === 'PUT')  return putHw(request, env, sql, me);
     const sm = /^\/hw\/([\w-]{3,40})\/submit$/.exec(path);
@@ -797,6 +799,17 @@ async function uploadRaw(request, files) {
   const key = 'hw/' + rndHex(12) + '.' + ext;
   await files.put(key, new Uint8Array(buf), ct);
   return ok({ url: '/api/photo/' + key, kind: 'video' });
+}
+
+// Разовая ссылка: браузер отправляет видео прямо в хранилище, минуя лимит функции.
+async function uploadUrl(request, files) {
+  const b = await request.json(), type = String(b.type || '').toLowerCase(), size = Number(b.size);
+  const ext = Object.hasOwn(VIDEO_EXT, type) ? VIDEO_EXT[type] : null;
+  if (!ext) return bad('Ожидается видео mp4, webm или mov');
+  if (!Number.isInteger(size) || size <= 0) return bad('Пустой файл');
+  if (size > VIDEO_MAX) return bad('Видео больше 25 МБ', 413);
+  const key = 'hw/' + rndHex(12) + '.' + ext;
+  return ok({ put: await files.uploadUrl(key, type, size), url: '/api/photo/' + key });
 }
 
 export const MEDIA_TYPE = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };

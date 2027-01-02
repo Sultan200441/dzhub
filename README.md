@@ -13,8 +13,11 @@
 - `api/index.mjs` — функция, принимает все `/api/*` (переписывает `vercel.json`).
 - `server/core.mjs` — вся логика сервера (общая с запасным Cloudflare-воркером `deploy/public/_worker.js`).
 - `server/blob.mjs` — фото и видео в Vercel Blob; видео браузер грузит прямо в хранилище (тело функции ограничено 4,5 МБ).
+- `server/r2.mjs` — то же в Cloudflare R2. Включается, когда заданы все четыре переменные `R2_*`: новые файлы идут в R2, загруженные раньше читаются из Blob. Бакет закрытый, чтение по подписанным ссылкам.
 - База — Neon Postgres из интеграции Vercel (`DATABASE_URL`). Таблицы создаются сами при первом запросе из `deploy/schema.sql`.
-- Переменные проекта: `DATABASE_URL` (Neon), `BLOB_READ_WRITE_TOKEN` (Blob), `SESSION_SECRET`.
+- Переменные проекта: `DATABASE_URL` (Neon), `BLOB_READ_WRITE_TOKEN` (Blob), `SESSION_SECRET`, для R2 — `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (токен с правом Object Read & Write только на этот бакет).
+- Для видео в настройках бакета нужен CORS (Settings → CORS Policy): `[{"AllowedOrigins":["https://dzhub.vercel.app"],"AllowedMethods":["PUT"],"AllowedHeaders":["content-type"],"MaxAgeSeconds":3600}]`. Фото работают и без него.
+- Срок хранения фото и видео учеников — 3 месяца. Удаляет сам бакет: Settings → Object lifecycle rules, три правила «Delete objects after 90 days» с префиксами `hw/`, `answers/`, `proofs/` (`questions/` не трогать, там рисунки вопросов). Оценки и ответы остаются в базе, вместо фото видна надпись.
 
 Первый запуск: на странице входа появится форма «Первый запуск» — создай администратора (он же учитель).
 Учеников удобнее заводить на вкладке «Ученики» → «Добавить списком»: строка «8A:», ниже имена; логины и пароли создаются сами, список можно скачать CSV.
