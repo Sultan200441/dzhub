@@ -174,10 +174,17 @@ create table if not exists homework_tasks (
   topic_id   text,
   n          smallint not null,
   text       text not null,
-  answer     text,                         -- ученику только после закрытия окна или оценки
+  answer     text,                         -- ученику только когда сдали все или закрылось окно
   solution   text,
   level      smallint
 );
+-- тест: options — 5 вариантов, correct — индекс верного с нуля, answer — его буква (А–Д),
+-- traps — [{"option":2,"title":"забыл знак"}]; рисунок: image — data:image/…;base64, image_key — 24 hex для /api/task-image/<key>
+alter table homework_tasks add column if not exists options jsonb;
+alter table homework_tasks add column if not exists correct smallint;
+alter table homework_tasks add column if not exists traps jsonb;
+alter table homework_tasks add column if not exists image_key text;
+alter table homework_tasks add column if not exists image text;
 create index if not exists homework_tasks_hw_idx on homework_tasks (hw_id, student_id, n);
 
 -- личный срок ученика («Пересдать до…»)
